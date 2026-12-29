@@ -7,25 +7,25 @@
   <meta name="description" content="Founded by Josh Felts in Middle Tennessee. Proactive IT governance, vendor accountability, and Sunday-ready technical project management for growing churches and ministries." />
   <style>
     :root {
-      --bg-canvas: #F9F7F3;
+      --bg-canvas: #F4F1EB;
       --bg-surface: #FFFFFF;
-      --bg-linen: #F1EDE5;
-      --bg-dark: #15222E;
-      --bg-dark-elevated: #1D2E3E;
+      --bg-linen: #EAE5DC;
+      --bg-dark: #1B1E23;
+      --bg-dark-elevated: #252A31;
 
-      --ink-primary: #14202E;
-      --ink-secondary: #475569;
-      --ink-muted: #64748B;
+      --ink-primary: #1B1E23;
+      --ink-secondary: #4A515B;
+      --ink-muted: #68707C;
       --ink-on-dark: #F8F6F1;
       --ink-on-dark-muted: #B8C4D0;
 
-      --brass: #9E6928;
-      --brass-hover: #83551E;
-      --brass-soft: rgba(158, 105, 40, 0.10);
-      --brass-light: #D9A760;
+      --brass: #B56534;
+      --brass-hover: #965026;
+      --brass-soft: rgba(181, 101, 52, 0.11);
+      --brass-light: #E09A6A;
 
-      --pine: #22544B;
-      --pine-soft: rgba(34, 84, 75, 0.10);
+      --pine: #345B56;
+      --pine-soft: rgba(52, 91, 86, 0.11);
       --amber: #B45309;
       --amber-soft: rgba(180, 83, 9, 0.10);
       --rust: #9B2C2C;
@@ -170,7 +170,7 @@
     }
 
     .btn-primary:hover {
-      background-color: #213447;
+      background-color: #2C313A;
       box-shadow: var(--shadow-md);
     }
 
@@ -234,7 +234,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background-color: rgba(249, 247, 243, 0.93);
+      background-color: rgba(244, 241, 235, 0.93);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-subtle);
@@ -633,7 +633,7 @@
     }
 
     .compare-card.highlight {
-      border-color: rgba(158, 105, 40, 0.35);
+      border-color: rgba(181, 101, 52, 0.38);
       box-shadow: var(--shadow-md);
     }
 
@@ -929,7 +929,7 @@
     }
 
     .toggle-switch input:checked + .toggle-track {
-      background-color: #2E7D6F;
+      background-color: #345B56;
     }
 
     .toggle-switch input:checked + .toggle-track::after {
@@ -1077,7 +1077,7 @@
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      border: 1.5px solid rgba(217, 167, 96, 0.55);
+      border: 1.5px solid rgba(224, 154, 106, 0.58);
       background-color: rgba(248, 246, 241, 0.05);
       display: flex;
       align-items: center;
@@ -1402,7 +1402,7 @@
 
     /* Footer */
     .site-footer {
-      background-color: #101A24;
+      background-color: #131519;
       color: var(--ink-on-dark-muted);
       padding: 44px 0;
       font-size: 13.5px;
@@ -1509,7 +1509,7 @@
     }
 
     .form-control:focus {
-      outline: 2px solid rgba(158, 105, 40, 0.35);
+      outline: 2px solid rgba(181, 101, 52, 0.35);
       border-color: var(--brass);
       background-color: #FFFFFF;
     }
@@ -1612,12 +1612,12 @@
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="LineCheck Tech Advisory Home">
         <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
-          <rect x="1" y="1" width="32" height="32" rx="7" fill="#14202E" />
+          <rect x="1" y="1" width="32" height="32" rx="7" fill="#1B1E23" />
           <!-- Balanced live-production signal lines + brass verification tick -->
           <path d="M8.5 11.5H19" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
           <path d="M8.5 17H22" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
           <path d="M8.5 22.5H16.5" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
-          <path d="M19.5 21.8L22 24.3L26.8 18.8" stroke="#D9A760" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M19.5 21.8L22 24.3L26.8 18.8" stroke="#E09A6A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span>
           LineCheck
@@ -2501,7 +2501,7 @@
         scoreArcEl.style.strokeDashoffset = offset.toFixed(2);
 
         if (score >= 80) {
-          scoreArcEl.style.stroke = '#22544B';
+          scoreArcEl.style.stroke = '#345B56';
           scoreBadgeEl.className = 'result-grade grade-high';
           scoreBadgeEl.textContent = 'Stewardship-Ready';
           scoreSummaryEl.textContent = 'Strong operational foundation. Focus on multi-year vendor governance and capital project oversight.';
