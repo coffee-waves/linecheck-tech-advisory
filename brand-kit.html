@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LineCheck Tech Advisory — Brand Identity, Color Schemes &amp; Merch Guide</title>
+  <meta name="description" content="Official brand color palettes, print/embroidery specifications, downloadable vector logo lockups, and client merch previews for LineCheck Tech Advisory, LLC." />
+  <style>
+    :root {
+      --bg-canvas: #F9F7F3;
+      --bg-surface: #FFFFFF;
+      --bg-linen: #F1EDE5;
+      --ink-primary: #14202E;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border-subtle: rgba(20, 32, 46, 0.11);
+      --border-strong: rgba(20, 32, 46, 0.20);
+      --shadow-sm: 0 1px 2px rgba(20, 32, 46, 0.05);
+      --shadow-md: 0 12px 30px -14px rgba(20, 32, 46, 0.12);
+      --serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Dynamic active theme variables updated by Palette Switcher */
+      --brand-dark: #14202E;
+      --brand-dark-2: #1E2F40;
+      --brand-accent: #9E6928;
+      --brand-accent-light: #D9A760;
+      --brand-secondary: #22544B;
+      --brand-canvas: #F9F7F3;
+      --brand-muted: #475569;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background-color: var(--brand-dark);
+      color: #F8F6F1;
+      border-bottom: 3px solid var(--brand-accent-light);
+      padding: 20px 0;
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-head-title {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .brand-head-sub {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand-accent-light);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline-light {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(248, 246, 241, 0.28);
+      color: #F8F6F1;
+      background: transparent;
+      transition: background-color 150ms ease;
+    }
+
+    .btn-outline-light:hover { background: rgba(248, 246, 241, 0.10); }
+
+    /* Hero & Palette Switcher */
+    .hero {
+      padding: 46px 0 34px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--brand-accent);
+      margin-bottom: 10px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 22px;
+      height: 1.5px;
+      background: var(--brand-accent);
+    }
+
+    h1, h2, h3 {
+      font-family: var(--serif);
+      margin: 0;
+      line-height: 1.16;
+      color: var(--ink-primary);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 1rem;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+      margin: 0 0 26px;
+    }
+
+    .palette-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .palette-choice {
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+    }
+
+    .palette-choice:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .palette-choice.active {
+      border-color: var(--brand-accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .palette-choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .palette-name {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .palette-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(158, 105, 40, 0.12);
+      color: #83551E;
+    }
+
+    .palette-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .palette-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(20, 32, 46, 0.14);
+    }
+
+    .palette-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Sections */
+    .section {
+      padding: 50px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-linen { background: var(--bg-linen); }
+
+    .section-sub {
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      margin: 0 0 26px;
+      max-width: 66ch;
+    }
+
+    /* Swatch Grid */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .swatch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swatch-color {
+      height: 104px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .copy-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #14202E;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .copy-chip:hover { background: #FFFFFF; }
+
+    .swatch-meta {
+      padding: 13px 14px 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink-primary);
+    }
+
+    .swatch-role {
+      font-size: 12px;
+      color: var(--brand-accent);
+      font-weight: 600;
+    }
+
+    .swatch-codes {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Merch Studio Grid */
+    .merch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .merch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .merch-stage {
+      background: linear-gradient(180deg, #F4F1EA 0%, #EBE6DC 100%);
+      padding: 28px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 250px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .merch-info {
+      padding: 20px 22px;
+    }
+
+    .merch-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-accent);
+      margin-bottom: 4px;
+    }
+
+    .merch-info h3 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .merch-info p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    .merch-specs {
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .merch-specs strong { color: var(--ink-primary); }
+
+    /* Logo Lockups */
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .logo-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo-canvas {
+      min-height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .logo-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .btn-dl {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .btn-dl:hover {
+      background: var(--brand-dark);
+      color: #FFFFFF;
+      border-color: var(--brand-dark);
+    }
+
+    /* Guidelines Grid */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .guide-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .guide-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .guide-list li {
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.48;
+    }
+
+    .guide-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--brand-secondary);
+      font-weight: 700;
+    }
+
+    .guide-list strong { color: var(--ink-primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #14202E;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 180ms ease;
+      z-index: 90;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .palette-selector, .merch-grid, .logo-grid, .guide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-head">
+        <svg id="topbar-logo" width="36" height="36" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="32" height="32" rx="7" fill="#1E2F40" stroke="#D9A760" stroke-width="1.2" />
+          <path d="M8.5 11.5H19" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+          <path d="M8.5 17H22" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M8.5 22.5H16.5" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+          <path d="M19.5 21.8L22 24.3L26.8 18.8" stroke="#D9A760" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <div class="brand-head-title">LineCheck Tech Advisory, LLC</div>
+          <div class="brand-head-sub">Brand Identity, Color Systems &amp; Client Merch Guide</div>
+        </div>
+      </div>
+      <div class="topbar-links">
+        <a href="index.html" class="btn-outline-light">← Main Website</a>
+        <a href="one-pager.html" class="btn-outline-light">Printable 1-Pager</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Palette Selector Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="kicker">Signature Color Systems</div>
+        <h1>Consistent Across Web, Print, Embroidery &amp; Client Gifts.</h1>
+        <p class="lead">
+          Choose a signature color scheme below to preview exact HEX, RGB, CMYK, and Pantone print specs—and watch all four LineCheck merch mockups update live. Click any swatch to copy its HEX code.
+        </p>
+
+        <div class="palette-selector" role="tablist" aria-label="Signature Color Schemes">
+          <button class="palette-choice active" role="tab" aria-selected="true" data-palette="navy-brass">
+            <div class="palette-choice-top">
+              <span class="palette-name">Stage Navy &amp; Brass</span>
+              <span class="palette-badge">Primary · Live Site</span>
+            </div>
+            <div class="palette-dots">
+              <span class="palette-dot" style="background:#14202E"></span>
+              <span class="palette-dot" style="background:#9E6928"></span>
+              <span class="palette-dot" style="background:#D9A760"></span>
+              <span class="palette-dot" style="background:#22544B"></span>
+              <span class="palette-dot" style="background:#F9F7F3"></span>
+            </div>
+            <p class="palette-desc">Executive navy paired with burnished Nashville brass &amp; pine signal green. Best for boardrooms, polos, and premium tumblers.</p>
+          </button>
+
+          <button class="palette-choice" role="tab" aria-selected="false" data-palette="carbon-copper">
+            <div class="palette-choice-top">
+              <span class="palette-name">Nashville Carbon &amp; Copper</span>
+              <span class="palette-badge">Studio Console</span>
+            </div>
+            <div class="palette-dots">
+              <span class="palette-dot" style="background:#1B1E23"></span>
+              <span class="palette-dot" style="background:#B56534"></span>
+              <span class="palette-dot" style="background:#E09A6A"></span>
+              <span class="palette-dot" style="background:#345B56"></span>
+              <span class="palette-dot" style="background:#F4F1EB"></span>
+            </div>
+            <p class="palette-desc">Matte audio-console charcoal with warm copper &amp; sage. Looks killer on matte-black Yeti mugs, hoodies, and road cases.</p>
+          </button>
+
+          <button class="palette-choice" role="tab" aria-selected="false" data-palette="highland-pine">
+            <div class="palette-choice-top">
+              <span class="palette-name">Highland Pine &amp; Heritage Gold</span>
+              <span class="palette-badge">Middle TN Warmth</span>
+            </div>
+            <div class="palette-dots">
+              <span class="palette-dot" style="background:#17322D"></span>
+              <span class="palette-dot" style="background:#A67B37"></span>
+              <span class="palette-dot" style="background:#D6B274"></span>
+              <span class="palette-dot" style="background:#2B3A4A"></span>
+              <span class="palette-dot" style="background:#FAF7F0"></span>
+            </div>
+            <p class="palette-desc">Deep Tennessee evergreen with heritage tan &amp; warm cream. Distinctive on Richardson caps, fleece pullovers, and canvas bags.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Swatches Section -->
+    <section class="section">
+      <div class="container">
+        <div class="kicker">Exact Color Specifications</div>
+        <h2 id="active-palette-heading">Stage Navy &amp; Brass — 5-Color Specification</h2>
+        <p class="section-sub">Hand these exact HEX, RGB, CMYK, and Pantone-equivalent codes to print shops, embroiderers, or web designers so your website, slide decks, and physical gear always match.</p>
+
+        <div id="swatch-grid" class="swatch-grid"></div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Merch Studio -->
+    <section class="section section-linen">
+      <div class="container">
+        <div class="kicker">Client &amp; Founder Merch Studio</div>
+        <h2>Live Merch Previews (Synced to Selected Palette)</h2>
+        <p class="section-sub">High-utility merch pastors and Sunday tech volunteers actually keep and use—zero cheap throwaway swag.</p>
+
+        <div class="merch-grid">
+          <!-- Merch 1: Executive Quarter-Zip -->
+          <article class="merch-card">
+            <div class="merch-stage" id="merch-qzip"></div>
+            <div class="merch-info">
+              <div class="merch-tag">Founder Uniform · Walkthroughs &amp; Coffee Chats</div>
+              <h3>Embroidered Performance Quarter-Zip</h3>
+              <p>Clean, subtle left-chest LineCheck crest (1.5" wide) with metallic gold/brass verification tick. Looks sharp in an Elder Board room or network closet.</p>
+              <div class="merch-specs">
+                <span><strong>Blank Rec:</strong> TravisMathew / Peter Millar / Port Authority</span>
+                <span><strong>Decoration:</strong> 2-color flat embroidery (White + Gold)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Merch 2: Insulated 20oz Tumbler -->
+          <article class="merch-card">
+            <div class="merch-stage" id="merch-tumbler"></div>
+            <div class="merch-info">
+              <div class="merch-tag">#1 Client Gift · Handed Out After 14-Day Soundcheck</div>
+              <h3>20oz Laser-Engraved Insulated Tumbler</h3>
+              <p>Every Executive Pastor and 7:00 AM Sunday tech volunteer runs on coffee. Laser-engraved stainless crest lasts forever and puts LineCheck on their desk every Sunday.</p>
+              <div class="merch-specs">
+                <span><strong>Blank Rec:</strong> YETI Rambler 20oz / Polar Camel</span>
+                <span><strong>Decoration:</strong> 1-color laser engraving (reveals brushed steel)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Merch 3: Embroidered Hat -->
+          <article class="merch-card">
+            <div class="merch-stage" id="merch-hat"></div>
+            <div class="merch-info">
+              <div class="merch-tag">Volunteer Team Appreciation · Production Crew</div>
+              <h3>Structured Low-Profile Tech Crew Cap</h3>
+              <p>Gift 3–4 caps to a church's volunteer A/V and check-in team when you wrap a migration or Wi-Fi upgrade—volunteers become your biggest word-of-mouth advocates.</p>
+              <div class="merch-specs">
+                <span><strong>Blank Rec:</strong> Richardson 112 / Imperial Rope / '47 Clean Up</span>
+                <span><strong>Decoration:</strong> 3D puff or woven patch crest (1.75" sq)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Merch 4: Die-Cut Stickers & Rack Tags -->
+          <article class="merch-card">
+            <div class="merch-stage" id="merch-sticker"></div>
+            <div class="merch-info">
+              <div class="merch-tag">Everyday Branding · Network Closets &amp; Gear Cases</div>
+              <h3>Matte Die-Cut Stickers &amp; "Verified" Rack Tag</h3>
+              <p>Production volunteers love matte vinyl stickers on laptops &amp; Pelican cases—and a sleek "LineCheck Verified" rack tag inside the network closet reminds leadership who keeps it clean.</p>
+              <div class="merch-specs">
+                <span><strong>Vendor Rec:</strong> Sticker Mule / StickerApp (Matte Vinyl)</span>
+                <span><strong>Size:</strong> 2.5" × 2.5" crest + 3" × 2" rack label</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloadable Vector Logo Lockups -->
+    <section class="section">
+      <div class="container">
+        <div class="kicker">Production-Ready Vector Assets</div>
+        <h2>Logo Lockups (1-Click SVG Download for Printers)</h2>
+        <p class="section-sub">Download crisp, infinitely scalable `.svg` files matching your selected color scheme—ready to upload directly to embroiders, YETI customizer, or Sticker Mule.</p>
+
+        <div id="logo-grid" class="logo-grid"></div>
+      </div>
+    </section>
+
+    <!-- Merch & Brand Consistency Cheatsheet -->
+    <section class="section section-linen" style="border-bottom:none;">
+      <div class="container">
+        <div class="kicker">Brand &amp; Merch Playbook</div>
+        <h2>Smart Rules for Keeping LineCheck Looking Premium</h2>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>Embroidery &amp; Print Rules</h3>
+            <ul class="guide-list">
+              <li><strong>Keep thread counts to 2 colors:</strong> White + Metallic Brass/Gold on dark apparel saves setup fees and looks far sharper than busy multi-color logos.</li>
+              <li><strong>Minimum crest size:</strong> Never stitch the icon smaller than <strong>1.1 inches</strong> wide so the three signal lines stay crisp and legible.</li>
+              <li><strong>Laser engraving:</strong> Always use the <strong>1-Color Solid White</strong> SVG for YETI/Polar Camel tumblers.</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>High-ROI Client Gifting Moments</h3>
+            <ul class="guide-list">
+              <li><strong>Day 14 Soundcheck Readout:</strong> Bring two engraved 20oz tumblers for the Executive Pastor &amp; Ops Director alongside their laminated Volunteer Runbooks.</li>
+              <li><strong>Post-Migration Launch Sunday:</strong> Drop off 4–5 matte stickers + caps for the volunteer A/V and Kids Check-In crew.</li>
+              <li><strong>Budget Target:</strong> Keep gifting at ~$40–$75 per $2,500 audit—memorable, high-trust, never gimmicky.</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>Typography &amp; Visual Voice</h3>
+            <ul class="guide-list">
+              <li><strong>Headings:</strong> Editorial Serif (<em>Iowan Old Style / Palatino / Georgia</em>) — conveys institutional stewardship &amp; calm authority.</li>
+              <li><strong>UI &amp; Body:</strong> Clean Sans-Serif (<em>Inter / System Sans</em>) — modern technical clarity.</li>
+              <li><strong>Tone:</strong> Calm, plain-English, zero hype—like a trusted Nashville production engineer before doors open.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
+
+  <script>
+    (function () {
+      const PALETTES = {
+        'navy-brass': {
+          name: 'Stage Navy & Brass',
+          dark: '#14202E',
+          dark2: '#1F3144',
+          accent: '#9E6928',
+          accentLight: '#D9A760',
+          secondary: '#22544B',
+          canvas: '#F9F7F3',
+          muted: '#475569',
+          swatches: [
+            { name: 'Stage Navy', role: 'Primary Garment & Ink', hex: '#14202E', rgb: '20, 32, 46', cmyk: '88 / 70 / 45 / 62', pms: 'PMS 5395 C' },
+            { name: 'Burnished Brass', role: 'Primary Accent (Light BG)', hex: '#9E6928', rgb: '158, 105, 40', cmyk: '25 / 55 / 92 / 18', pms: 'PMS 7557 C' },
+            { name: 'Warm Stage Gold', role: 'Thread & Dark-BG Accent', hex: '#D9A760', rgb: '217, 167, 96', cmyk: '14 / 33 / 72 / 1', pms: 'PMS 7555 C' },
+            { name: 'Signal Pine', role: 'Readiness / Secondary Gear', hex: '#22544B', rgb: '34, 84, 75', cmyk: '84 / 38 / 58 / 32', pms: 'PMS 5467 C' },
+            { name: 'Studio Alabaster', role: 'Paper, Web & White Ink', hex: '#F9F7F3', rgb: '249, 247, 243', cmyk: '2 / 2 / 4 / 0', pms: 'Warm White' }
+          ]
+        },
+        'carbon-copper': {
+          name: 'Nashville Carbon & Copper',
+          dark: '#1B1E23',
+          dark2: '#292E36',
+          accent: '#B56534',
+          accentLight: '#E09A6A',
+          secondary: '#345B56',
+          canvas: '#F4F1EB',
+          muted: '#525A66',
+          swatches: [
+            { name: 'Console Carbon', role: 'Primary Garment & Tumbler', hex: '#1B1E23', rgb: '27, 30, 35', cmyk: '74 / 66 / 58 / 74', pms: 'PMS 433 C' },
+            { name: 'Burnished Copper', role: 'Primary Accent (Light BG)', hex: '#B56534', rgb: '181, 101, 52', cmyk: '19 / 64 / 86 / 9', pms: 'PMS 7578 C' },
+            { name: 'Warm Copper Wire', role: 'Thread & Dark-BG Accent', hex: '#E09A6A', rgb: '224, 154, 106', cmyk: '10 / 43 / 62 / 0', pms: 'PMS 7515 C' },
+            { name: 'Studio Sage', role: 'Status & Secondary Gear', hex: '#345B56', rgb: '52, 91, 86', cmyk: '78 / 38 / 54 / 24', pms: 'PMS 5473 C' },
+            { name: 'Warm Sand', role: 'Paper, Web & Light Tees', hex: '#F4F1EB', rgb: '244, 241, 235', cmyk: '3 / 4 / 7 / 0', pms: 'PMS 7527 C' }
+          ]
+        },
+        'highland-pine': {
+          name: 'Highland Pine & Heritage Gold',
+          dark: '#17322D',
+          dark2: '#21453E',
+          accent: '#A67B37',
+          accentLight: '#D6B274',
+          secondary: '#2B3A4A',
+          canvas: '#FAF7F0',
+          muted: '#4E5D59',
+          swatches: [
+            { name: 'Highland Pine', role: 'Primary Garment & Cap', hex: '#17322D', rgb: '23, 50, 45', cmyk: '86 / 47 / 68 / 58', pms: 'PMS 5535 C' },
+            { name: 'Heritage Brass', role: 'Primary Accent (Light BG)', hex: '#A67B37', rgb: '166, 123, 55', cmyk: '26 / 46 / 86 / 14', pms: 'PMS 7557 C' },
+            { name: 'Wheat Gold', role: 'Thread & Dark-BG Accent', hex: '#D6B274', rgb: '214, 178, 116', cmyk: '15 / 27 / 62 / 1', pms: 'PMS 7502 C' },
+            { name: 'Cumberland Slate', role: 'Secondary Apparel & Ink', hex: '#2B3A4A', rgb: '43, 58, 74', cmyk: '82 / 64 / 45 / 38', pms: 'PMS 7545 C' },
+            { name: 'Cream Canvas', role: 'Paper, Web & Embroidery', hex: '#FAF7F0', rgb: '250, 247, 240', cmyk: '1 / 2 / 5 / 0', pms: 'Natural Cream' }
+          ]
+        }
+      };
+
+      let currentKey = 'navy-brass';
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function buildIconSvg(bg, lineColor, tickColor, size = 34) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 34 34" fill="none">
+  <rect x="1" y="1" width="32" height="32" rx="7" fill="${bg}" />
+  <path d="M8.5 11.5H19" stroke="${lineColor}" stroke-width="1.9" stroke-linecap="round" opacity="0.72" />
+  <path d="M8.5 17H22" stroke="${lineColor}" stroke-width="1.9" stroke-linecap="round" />
+  <path d="M8.5 22.5H16.5" stroke="${lineColor}" stroke-width="1.9" stroke-linecap="round" opacity="0.72" />
+  <path d="M19.5 21.8L22 24.3L26.8 18.8" stroke="${tickColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>`;
+      }
+
+      function buildLockupSvg(bgBox, lineColor, tickColor, textColor, subColor) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="290" height="58" viewBox="0 0 290 58" fill="none">
+  <rect x="2" y="9" width="40" height="40" rx="8" fill="${bgBox}" />
+  <path d="M11 22H23.5" stroke="${lineColor}" stroke-width="2.2" stroke-linecap="round" opacity="0.72" />
+  <path d="M11 29H27" stroke="${lineColor}" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M11 36H20.5" stroke="${lineColor}" stroke-width="2.2" stroke-linecap="round" opacity="0.72" />
+  <path d="M24 35L27 38L33 31.2" stroke="${tickColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="54" y="30" fill="${textColor}" font-family="Georgia, 'Palatino Linotype', serif" font-size="22" font-weight="700" letter-spacing="-0.4">LineCheck</text>
+  <text x="55" y="45" fill="${subColor}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.4">TECH ADVISORY · FOR MINISTRIES</text>
+</svg>`;
+      }
+
+      function downloadSvg(filename, svgMarkup) {
+        const blob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      function renderAll(key) {
+        currentKey = key;
+        const p = PALETTES[key];
+        const root = document.documentElement.style;
+        root.setProperty('--brand-dark', p.dark);
+        root.setProperty('--brand-dark-2', p.dark2);
+        root.setProperty('--brand-accent', p.accent);
+        root.setProperty('--brand-accent-light', p.accentLight);
+        root.setProperty('--brand-secondary', p.secondary);
+
+        // Update topbar icon stroke
+        document.getElementById('topbar-logo').innerHTML = `
+          <rect x="1" y="1" width="32" height="32" rx="7" fill="${p.dark2}" stroke="${p.accentLight}" stroke-width="1.2" />
+          <path d="M8.5 11.5H19" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+          <path d="M8.5 17H22" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M8.5 22.5H16.5" stroke="#F8F6F1" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+          <path d="M19.5 21.8L22 24.3L26.8 18.8" stroke="${p.accentLight}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        `;
+
+        document.getElementById('active-palette-heading').textContent = `${p.name} — 5-Color Specification`;
+
+        // 1. Render Swatches
+        const swatchGrid = document.getElementById('swatch-grid');
+        swatchGrid.innerHTML = p.swatches.map(s => `
+          <div class="swatch-card">
+            <div class="swatch-color" style="background-color:${s.hex};">
+              <button class="copy-chip" data-copy="${s.hex}" title="Copy HEX">${s.hex}</button>
+            </div>
+            <div class="swatch-meta">
+              <div class="swatch-name">${s.name}</div>
+              <div class="swatch-role">${s.role}</div>
+              <div class="swatch-codes">
+                RGB: ${s.rgb}<br/>
+                CMYK: ${s.cmyk}<br/>
+                Print: ${s.pms}
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        swatchGrid.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-copy');
+            if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+            showToast(`Copied ${val}`);
+          });
+        });
+
+        // 2. Render Merch Mockups
+        // Merch 1: Embroidered Quarter-Zip
+        document.getElementById('merch-qzip').innerHTML = `
+          <svg width="260" height="220" viewBox="0 0 260 220" fill="none" aria-label="Embroidered Quarter-Zip Mockup">
+            <!-- Torso & Sleeves -->
+            <path d="M84 30 L52 46 L26 112 L52 124 L70 86 L68 202 L192 202 L190 86 L208 124 L234 112 L208 46 L176 30 Z" fill="${p.dark}" />
+            <!-- Collar & Zipper -->
+            <path d="M96 24 L130 38 L164 24 L176 32 L162 50 L130 56 L98 50 L84 32 Z" fill="${p.dark2}" stroke="rgba(255,255,255,0.12)" />
+            <line x1="130" y1="54" x2="130" y2="112" stroke="${p.accentLight}" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="127" y="64" width="6" height="10" rx="2" fill="${p.accentLight}" />
+            <!-- Left-Chest Embroidered Crest -->
+            <g transform="translate(148, 82)">
+              <rect x="0" y="0" width="22" height="22" rx="4" fill="rgba(255,255,255,0.06)" stroke="${p.accentLight}" stroke-width="0.9" />
+              <path d="M5 7H12" stroke="#F8F6F1" stroke-width="1.3" stroke-linecap="round" opacity="0.8" />
+              <path d="M5 11H14" stroke="#F8F6F1" stroke-width="1.3" stroke-linecap="round" />
+              <path d="M5 15H10.5" stroke="#F8F6F1" stroke-width="1.3" stroke-linecap="round" opacity="0.8" />
+              <path d="M12.5 14.5L14.3 16.3L17.5 12.6" stroke="${p.accentLight}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="0" y="31" fill="#F8F6F1" font-family="Georgia, serif" font-size="6.8" font-weight="700" letter-spacing="0.4">LINECHECK</text>
+            </g>
+            <!-- Subtle Fabric Seams -->
+            <path d="M70 86 L74 202 M190 86 L186 202" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </svg>
+        `;
+
+        // Merch 2: Laser-Engraved 20oz Insulated Tumbler
+        document.getElementById('merch-tumbler').innerHTML = `
+          <svg width="240" height="220" viewBox="0 0 240 220" fill="none" aria-label="20oz Insulated Tumbler Mockup">
+            <!-- Shadow -->
+            <ellipse cx="120" cy="204" rx="46" ry="7" fill="rgba(20,32,46,0.16)" />
+            <!-- Clear Lid -->
+            <rect x="74" y="22" width="92" height="14" rx="4" fill="#334155" opacity="0.85" />
+            <rect x="96" y="18" width="26" height="5" rx="2" fill="#1E293B" />
+            <!-- Stainless Rim -->
+            <rect x="76" y="36" width="88" height="10" fill="#CBD5E1" />
+            <!-- Powder-Coated Body -->
+            <path d="M76 46 L164 46 L156 156 L84 156 Z" fill="${p.dark}" />
+            <!-- Tapered Lower Grip -->
+            <path d="M84 156 L156 156 L151 196 C151 200 146 202 120 202 C94 202 89 200 89 196 Z" fill="${p.dark2}" />
+            <!-- Highlight sheen -->
+            <path d="M86 48 L94 48 L91 154 L85 154 Z" fill="rgba(255,255,255,0.08)" />
+            <!-- Laser-Engraved Brushed Steel Crest -->
+            <g transform="translate(103, 74)">
+              <rect x="0" y="0" width="34" height="34" rx="7" fill="none" stroke="#E2E8F0" stroke-width="1.6" />
+              <path d="M8 11H19" stroke="#E2E8F0" stroke-width="1.9" stroke-linecap="round" opacity="0.85" />
+              <path d="M8 17H22" stroke="#E2E8F0" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M8 23H16.5" stroke="#E2E8F0" stroke-width="1.9" stroke-linecap="round" opacity="0.85" />
+              <path d="M19.5 22L22 24.5L27 18.8" stroke="#E2E8F0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <text x="120" y="125" text-anchor="middle" fill="#E2E8F0" font-family="Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="0.8">LINECHECK</text>
+            <text x="120" y="136" text-anchor="middle" fill="${p.accentLight}" font-family="Arial, sans-serif" font-size="6.5" font-weight="600" letter-spacing="1.4">TECH ADVISORY</text>
+          </svg>
+        `;
+
+        // Merch 3: Embroidered Crew Cap
+        document.getElementById('merch-hat').innerHTML = `
+          <svg width="260" height="220" viewBox="0 0 260 220" fill="none" aria-label="Embroidered Cap Mockup">
+            <ellipse cx="130" cy="186" rx="82" ry="10" fill="rgba(20,32,46,0.14)" />
+            <!-- Crown -->
+            <path d="M56 142 C56 76 90 52 130 52 C170 52 204 76 204 142 Z" fill="${p.secondary}" />
+            <!-- Front panel stitch line -->
+            <path d="M130 52 L130 142" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <!-- Top button -->
+            <ellipse cx="130" cy="52" rx="7" ry="4" fill="${p.dark}" />
+            <!-- Curved Bill -->
+            <path d="M52 140 C86 128 174 128 208 140 C222 150 220 170 198 174 C162 162 98 162 62 174 C40 170 38 150 52 140 Z" fill="${p.dark}" />
+            <path d="M64 152 C102 142 158 142 196 152" stroke="${p.accentLight}" stroke-width="1" opacity="0.55" />
+            <!-- Woven Patch Front Crest -->
+            <g transform="translate(111, 82)">
+              <rect x="0" y="0" width="38" height="38" rx="7" fill="${p.dark}" stroke="${p.accentLight}" stroke-width="1.6" />
+              <path d="M9 12.5H20.5" stroke="#F8F6F1" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+              <path d="M9 19H24" stroke="#F8F6F1" stroke-width="2" stroke-linecap="round" />
+              <path d="M9 25.5H18" stroke="#F8F6F1" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+              <path d="M21.5 24.5L24.5 27.5L30 21" stroke="${p.accentLight}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </svg>
+        `;
+
+        // Merch 4: Die-Cut Matte Sticker + Network Rack Tag
+        document.getElementById('merch-sticker').innerHTML = `
+          <svg width="280" height="220" viewBox="0 0 280 220" fill="none" aria-label="Sticker and Network Rack Tag Mockup">
+            <!-- Die-Cut Crest Sticker (Left) -->
+            <g transform="translate(22, 46) rotate(-5)">
+              <rect x="-5" y="-5" width="106" height="106" rx="22" fill="#FFFFFF" filter="drop-shadow(0 6px 10px rgba(20,32,46,0.16))" />
+              <rect x="2" y="2" width="92" height="92" rx="16" fill="${p.dark}" />
+              <path d="M22 28H51" stroke="#F8F6F1" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
+              <path d="M22 44H60" stroke="#F8F6F1" stroke-width="4.2" stroke-linecap="round" />
+              <path d="M22 60H44" stroke="#F8F6F1" stroke-width="4.2" stroke-linecap="round" opacity="0.75" />
+              <path d="M52 57L60 65L74 49" stroke="${p.accentLight}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="48" y="83" text-anchor="middle" fill="${p.accentLight}" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1.6">LINECHECK</text>
+            </g>
+            <!-- Network Closet Verified Tag (Right) -->
+            <g transform="translate(142, 62) rotate(3)">
+              <rect x="0" y="0" width="118" height="96" rx="8" fill="#FFFFFF" stroke="${p.dark}" stroke-width="1.5" filter="drop-shadow(0 8px 14px rgba(20,32,46,0.14))" />
+              <rect x="0" y="0" width="118" height="26" rx="7" fill="${p.dark}" />
+              <rect x="0" y="18" width="118" height="8" fill="${p.dark}" />
+              <text x="10" y="17" fill="${p.accentLight}" font-family="Arial, sans-serif" font-size="8" font-weight="700" letter-spacing="1.1">LINECHECK VERIFIED</text>
+              <text x="10" y="42" fill="${p.dark}" font-family="Georgia, serif" font-size="10.5" font-weight="700">Campus Core Rack</text>
+              <text x="10" y="56" fill="#475569" font-family="monospace" font-size="7.5">VLAN 10: Staff / Ops</text>
+              <text x="10" y="67" fill="#475569" font-family="monospace" font-size="7.5">VLAN 20: Kids Check-In</text>
+              <text x="10" y="78" fill="#475569" font-family="monospace" font-size="7.5">VLAN 30: Sanctuary A/V</text>
+              <text x="10" y="89" fill="${p.secondary}" font-family="Arial, sans-serif" font-size="7" font-weight="700">✓ Audited · linechecktech.com</text>
+            </g>
+          </svg>
+        `;
+
+        // 3. Render Downloadable Logo Lockups
+        const logos = [
+          {
+            title: 'Primary Lockup — Light Background',
+            use: 'Website header, SOWs, letterhead, light shirts',
+            canvasBg: p.canvas,
+            filename: `linecheck-lockup-light-${key}.svg`,
+            svg: buildLockupSvg(p.dark, '#F8F6F1', p.accentLight, p.dark, p.accent)
+          },
+          {
+            title: 'Primary Lockup — Dark Background',
+            use: 'Dark quarter-zips, headers, slide decks',
+            canvasBg: p.dark,
+            filename: `linecheck-lockup-dark-${key}.svg`,
+            svg: buildLockupSvg(p.dark2, '#F8F6F1', p.accentLight, '#F8F6F1', p.accentLight)
+          },
+          {
+            title: '1-Color White Mark (Engraving / Embroidery)',
+            use: 'Laser-engraved YETI tumblers & dark apparel',
+            canvasBg: p.secondary,
+            filename: `linecheck-mark-white-${key}.svg`,
+            svg: buildIconSvg('transparent', '#FFFFFF', '#FFFFFF', 56)
+          },
+          {
+            title: 'App Icon / Crest Mark (Full Color)',
+            use: 'Favicon, hats, woven patches, die-cut stickers',
+            canvasBg: '#FFFFFF',
+            filename: `linecheck-crest-${key}.svg`,
+            svg: buildIconSvg(p.dark, '#F8F6F1', p.accentLight, 56)
+          }
+        ];
+
+        const logoGrid = document.getElementById('logo-grid');
+        logoGrid.innerHTML = logos.map((l, idx) => `
+          <div class="logo-card">
+            <div class="logo-canvas" style="background:${l.canvasBg};">${l.svg}</div>
+            <div class="logo-footer">
+              <div>
+                <strong style="display:block; color:var(--ink-primary);">${l.title}</strong>
+                <span style="font-size:12px; color:var(--ink-muted);">${l.use}</span>
+              </div>
+              <button class="btn-dl" data-dl-idx="${idx}">Download SVG</button>
+            </div>
+          </div>
+        `).join('');
+
+        logoGrid.querySelectorAll('[data-dl-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const l = logos[Number(btn.getAttribute('data-dl-idx'))];
+            downloadSvg(l.filename, l.svg);
+          });
+        });
+      }
+
+      document.querySelectorAll('.palette-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.palette-choice').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          renderAll(btn.dataset.palette);
+        });
+      });
+
+      renderAll('navy-brass');
+    })();
+  </script>
+</body>
+</html>
