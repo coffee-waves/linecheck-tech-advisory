@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "company": "LineCheck Tech Advisory, LLC",
+    "founder": "Josh Felts",
+    "region": "Dickson & Greater Nashville, TN",
+    "updatedAt": "2026-12-30",
+    "foundingPartnerSlotsTotal": 3,
+    "foundingPartnerSlotsOpen": 3
+  },
+  "entries": [
+    {
+      "id": "LC-SAMPLE-01",
+      "isSample": true,
+      "churchName": "Grace Hills Community Church",
+      "anonymizedLabel": "Dickson County Community Church",
+      "cityState": "Dickson County, TN",
+      "attendance": "~340 Weekly Attendance",
+      "tier": "14-Day Tech Soundcheck",
+      "status": "Completed",
+      "engagementDate": "Sample Model · Q1",
+      "visibility": "anonymized",
+      "releaseSigned": false,
+      "referralSource": "Pastor Referral (Illustrative)",
+      "headline": "Eliminated Sunday Kids Check-In Drops & Cut $3,840/yr in Redundant Software",
+      "challenge": "Volunteer teams battled recurring Wi-Fi dropouts in the Kids Check-In hallway during the 9:00 AM and 10:30 AM rush, while staff paid for overlapping ChMS, mass-texting, and file-storage subscriptions with no unified owner.",
+      "delivered": "Completed the 50-Point LineCheck Soundcheck in 14 days: isolated Kids Check-In, A/V production, and Guest Wi-Fi onto dedicated UniFi VLANs, audited 14 SaaS renewals to eliminate 3 redundant licenses, documented router/switch topology, and delivered a 1-page 90-day Elder Board remediation roadmap.",
+      "metrics": [
+        { "value": "99.9%", "label": "Sunday Check-In Uptime" },
+        { "value": "$3,840", "label": "Annual SaaS Savings" },
+        { "value": "14 Days", "label": "Audit to Board Roadmap" }
+      ],
+      "stack": ["Planning Center", "UniFi Network", "Google Workspace", "1Password"],
+      "quote": "For the first time in three years, our children's director didn't have to reboot a router between services—and the software savings paid for the Soundcheck twice over.",
+      "quoteAuthor": "Executive Pastor · Illustrative Soundcheck Model"
+    },
+    {
+      "id": "LC-SAMPLE-02",
+      "isSample": true,
+      "churchName": "Covenant Harbor Fellowship",
+      "anonymizedLabel": "Williamson County Multi-Site Church",
+      "cityState": "Williamson County, TN",
+      "attendance": "~680 Attendance · 2 Campuses",
+      "tier": "Advisory & Governance Retainer",
+      "status": "Active Retainer",
+      "engagementDate": "Sample Model · Ongoing",
+      "visibility": "named",
+      "releaseSigned": true,
+      "referralSource": "Executive Pastor Intro (Illustrative)",
+      "headline": "Friday Pre-Flight Governance & Board-Ready IT Visibility Across Two Campuses",
+      "challenge": "Growing rapidly across two Middle Tennessee campuses, leadership had no consistent pre-Sunday verification routine, shared volunteer passwords lived on sticky notes, and elders lacked clear visibility into upcoming hardware lifecycle costs.",
+      "delivered": "Established weekly asynchronous Friday LineCheck Pre-Flight checks across both campuses, Monthly 30-Minute Executive Ops Syncs, role-based 1Password vault governance for staff and tech volunteers, and a Quarterly 1-Page Elder Board Tech Health Brief.",
+      "metrics": [
+        { "value": "-88%", "label": "Sunday Tech Incidents" },
+        { "value": "2 Campuses", "label": "Unified Pre-Flight SOP" },
+        { "value": "100%", "label": "Admin MFA & Vaulted" }
+      ],
+      "stack": ["Planning Center", "ProPresenter", "UniFi", "1Password", "Resi Livestream"],
+      "quote": "Josh brings enterprise calm to ministry operations. Having a Friday LineCheck green light before the weekend completely changed our staff's stress level.",
+      "quoteAuthor": "Lead Operations Director · Illustrative Retainer Model"
+    },
+    {
+      "id": "LC-SAMPLE-03",
+      "isSample": true,
+      "churchName": "Riverbend Bible Church",
+      "anonymizedLabel": "Sumner County Growing Church",
+      "cityState": "Sumner County, TN",
+      "attendance": "~480 Weekly Attendance",
+      "tier": "Capital & Migration TPM",
+      "status": "Completed",
+      "engagementDate": "Sample Model · 6 Weeks",
+      "visibility": "anonymized",
+      "releaseSigned": false,
+      "referralSource": "Elder Board Intro (Illustrative)",
+      "headline": "Vendor-Neutral Owner's Rep on Sanctuary A/V Refresh & Zero-Downtime ChMS Migration",
+      "challenge": "Faced with two confusing $50K+ A/V integrator proposals and a legacy church database nearing end-of-life, the elder board wanted an independent technical advisor with zero equipment commissions to protect stewardship.",
+      "delivered": "Audited competing integrator bids line-by-line (identifying $11,400 in unnecessary hardware markup), managed vendor installation milestones, and executed a zero-downtime migration of member records, giving histories, and staff email into Planning Center and Google Workspace.",
+      "metrics": [
+        { "value": "$11,400", "label": "Vendor Quote Savings" },
+        { "value": "0 Missed", "label": "Sunday Services" },
+        { "value": "6 Weeks", "label": "End-to-End Cutover" }
+      ],
+      "stack": ["Vendor-Neutral A/V", "Planning Center", "Google Workspace", "Subsplash"],
+      "quote": "Having someone sit on our side of the table when reviewing integrator bids saved our church over eleven thousand dollars and kept the entire migration on schedule.",
+      "quoteAuthor": "Finance & Facilities Elder · Illustrative TPM Model"
+    }
+  ]
+}
