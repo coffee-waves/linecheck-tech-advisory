@@ -1666,7 +1666,7 @@
             Your church shouldn't rely on one overworked volunteer—or spend six figures on a full-time IT Director. LineCheck Tech Advisory brings enterprise Technical Project Management (TPM) to growing churches and ministries: stabilizing Sunday systems, vetting vendors, and protecting family &amp; donor data.
           </p>
           <div class="hero-cta-row">
-            <button id="hero-book-btn" class="btn btn-brass" data-open-modal="The 14-Day Tech Soundcheck ($2,500)">Schedule a 20-Min Discovery Call</button>
+            <button id="hero-book-btn" class="btn btn-brass" data-open-modal="The 14-Day Tech Soundcheck (From $1,800)">Schedule a 20-Min Discovery Call</button>
             <a href="#readiness" class="btn btn-secondary">Take the 60-Second Readiness Check</a>
           </div>
           <div class="hero-metrics">
@@ -2038,8 +2038,8 @@
           <article class="price-card">
             <span class="kicker" style="margin-bottom: 6px;">Start Here</span>
             <h3>The 14-Day Tech Soundcheck</h3>
-            <div class="price-amount tabular">$2,500</div>
-            <div class="price-cadence">One-time fixed fee · 14-day delivery</div>
+            <div class="price-amount tabular">From $1,800</div>
+            <div class="price-cadence">$1,800 (&lt;500) · $2,500 (500+ / multi-site) · 14 days</div>
             <p class="price-desc">Ideal for churches wanting a complete 50-point audit, security baseline, and Elder-Board-ready 12-month roadmap before committing to a retainer.</p>
             <ul class="price-features">
               <li>Full asset, vendor &amp; domain ownership audit</li>
@@ -2048,18 +2048,18 @@
               <li>Board-ready 12-month IT budget &amp; roadmap</li>
               <li>$500 credit if converted to a 6-month retainer</li>
             </ul>
-            <button class="btn btn-secondary" data-open-modal="The 14-Day Tech Soundcheck ($2,500)">Request Tech Soundcheck</button>
+            <button class="btn btn-secondary" data-open-modal="The 14-Day Tech Soundcheck (From $1,800)">Request Tech Soundcheck</button>
           </article>
 
           <!-- Tier 2 -->
           <article class="price-card featured">
             <span class="featured-tag">Most Popular</span>
             <h3>Advisory &amp; Governance</h3>
-            <div id="price-advisory" class="price-amount tabular">$1,400</div>
-            <div id="cadence-advisory" class="price-cadence">per month · async-first · 30-day flexibility</div>
+            <div id="price-advisory" class="price-amount tabular">From $950</div>
+            <div id="cadence-advisory" class="price-cadence">per month · scaled by attendance · 30-day flexibility</div>
             <p class="price-desc">Your Fractional IT Director. Designed for growing churches that want senior TPM guidance, vendor oversight, and Friday LineCheck pre-flight verification.</p>
             <ul class="price-features">
-              <li>Bi-weekly scheduled sync with Executive Pastor / Ops</li>
+              <li>Monthly 30-min Executive Ops sync (bi-weekly during projects)</li>
               <li>Friday afternoon "LineCheck" remote pre-flight check</li>
               <li>Quarterly 1-page Elder &amp; Finance Board tech briefing</li>
               <li>Vendor bid &amp; contract vetting (A/V, ISP, SaaS)</li>
@@ -2232,8 +2232,8 @@
             <label for="inp-interest">Primary Area of Interest</label>
             <select id="inp-interest" class="form-control">
               <option value="Discovery Call">General 20-Min Discovery Call</option>
-              <option value="The 14-Day Tech Soundcheck ($2,500)">The 14-Day Tech Soundcheck &amp; Roadmap ($2,500)</option>
-              <option value="Advisory & Governance Retainer">Advisory &amp; Governance Retainer ($1,400/mo)</option>
+              <option value="The 14-Day Tech Soundcheck (From $1,800)">The 14-Day Tech Soundcheck &amp; Roadmap (From $1,800)</option>
+              <option value="Advisory & Governance Retainer">Advisory &amp; Governance Retainer (From $950/mo)</option>
               <option value="Capital / Migration TPM Project">Capital Project TPM, ChMS Migration, or Owner's Rep</option>
             </select>
           </div>
@@ -2361,11 +2361,11 @@
         audit: {
           title: 'The 14-Day Tech Soundcheck & 12-Month Roadmap',
           desc: 'Our signature two-week entry engagement. We run a 50-point audit across your entire technology footprint, uncover hidden security and single-point-of-failure risks, capture missed nonprofit grant savings, and hand your Executive Pastor and Elder Board a clear 12-month plan.',
-          price: '$2,500 Fixed Fee',
+          price: '$1,800 – $2,500 Fixed',
           timeline: '14 Calendar Days',
           ideal: 'Churches (250–2,000) wanting clarity before spending',
           ctaLabel: 'Book Your Tech Soundcheck',
-          ctaInterest: 'The 14-Day Tech Soundcheck ($2,500)',
+          ctaInterest: 'The 14-Day Tech Soundcheck (From $1,800)',
           deliverables: [
             'Complete asset, domain, cloud tenant & vendor subscription register',
             'Cybersecurity scorecard (MFA, DMARC anti-phishing, backups & check-in safety)',
@@ -2377,13 +2377,13 @@
         advisory: {
           title: 'Fractional IT Director & Governance Retainer',
           desc: 'Senior IT leadership at a fraction of a full-time salary—built on a calm, async-first cadence. We partner with your Executive Pastor and Operations Director to keep vendors accountable, volunteers equipped, and Sunday channels verified every Friday.',
-          price: '$1,400 / month',
+          price: '$950 – $1,800 / month',
           timeline: 'Ongoing (30-Day Flexibility)',
           ideal: 'Growing churches outgrowing volunteer-only IT management',
           ctaLabel: 'Explore Retainer Partnerships',
           ctaInterest: 'Advisory & Governance Retainer',
           deliverables: [
-            'Bi-weekly scheduled sync with your Executive Pastor or Ops Director',
+            'Monthly 30-min Executive Ops sync (bi-weekly during active projects)',
             'Friday afternoon "LineCheck" remote cloud & network pre-flight check',
             'Quarterly 1-page Elder & Finance Board Technology Report',
             'Independent vendor bid vetting, contract renewals & Volunteer SOP runbooks',
@@ -2535,7 +2535,7 @@
 
         assessmentCtaBtn.onclick = () => {
           const prefill = `Readiness Score: ${score}/100 (${sizeObj.label}). Top gaps to discuss: ${missingGaps.slice(0, 2).join(' | ') || 'Maintaining strong governance & upcoming projects.'}`;
-          openModal('The 14-Day Tech Soundcheck ($2,500)', prefill);
+          openModal('The 14-Day Tech Soundcheck (From $1,800)', prefill);
         };
       }
 
@@ -2564,8 +2564,8 @@
       billMonthly.addEventListener('click', () => {
         billMonthly.classList.add('active');
         billAnnual.classList.remove('active');
-        priceAdvisory.textContent = '$1,400';
-        cadenceAdvisory.textContent = 'per month · async-first · 30-day flexibility';
+        priceAdvisory.textContent = 'From $950';
+        cadenceAdvisory.textContent = 'per month · scaled by attendance · 30-day flexibility';
         priceManaged.textContent = 'From $4,000';
         cadenceManaged.textContent = 'fixed milestone fee · 4–16 week delivery';
       });
@@ -2573,8 +2573,8 @@
       billAnnual.addEventListener('click', () => {
         billAnnual.classList.add('active');
         billMonthly.classList.remove('active');
-        priceAdvisory.textContent = '$1,260';
-        cadenceAdvisory.textContent = 'per month billed annually · saves $1,680/yr';
+        priceAdvisory.textContent = 'From $855';
+        cadenceAdvisory.textContent = 'per month billed annually · saves $1,140+/yr';
         priceManaged.textContent = 'From $4,000';
         cadenceManaged.textContent = 'fixed milestone fee · 4–16 week delivery';
       });
