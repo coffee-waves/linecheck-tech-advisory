@@ -184,12 +184,12 @@ export function OverviewPage({
   const estimatedPriceDisplay =
     recommendedTier === '14-Day Tech Soundcheck'
       ? isUnder250
-        ? { main: '$950 flat', split: '$475 kickoff / $475 Day 14' }
-        : { main: '$1,800 flat', split: '$900 kickoff / $900 Day 14' }
+        ? { main: '$1,500 Founding', split: '$750 kickoff / $750 Day 14 (Std. $1,800–$2,500)' }
+        : { main: '$1,800–$2,500', split: '50% kickoff / 50% Day 14 ($1,500 Founding)' }
       : recommendedTier === 'Advisory & Governance Retainer'
         ? isUnder250
-          ? { main: '$550/mo', split: 'Billed 1st · Month-to-month' }
-          : { main: '$950/mo', split: 'Billed 1st · Month-to-month' }
+          ? { main: '$595/mo', split: 'Cyber Guard · Month-to-month' }
+          : { main: '$1,050/mo', split: 'Advisory & Cyber Gov · Multi-site $1,650+/mo' }
         : { main: 'From $1,500', split: 'Fixed quote · 50% kickoff / 50% test sign-off' };
 
   const handleSizeToggle = (size: 'under250' | '250plus') => {
@@ -497,10 +497,10 @@ export function OverviewPage({
                   </div>
                   <div className="sm:text-right">
                     <p className="font-mono-tabular text-2xl font-bold text-[#141416] dark:text-[#F5F3EE]">
-                      $950 <span className="text-base font-normal text-stone-400 dark:text-[#6E6A63]">/</span> $1,800
+                      $1,500 <span className="text-base font-normal text-stone-400 dark:text-[#6E6A63]">/</span> $1,800–$2,500
                     </p>
                     <p className="text-xs text-stone-500 dark:text-[#A6A29A]">
-                      Under 250 · 250+ weekly attendance (50/50 split)
+                      Founding rate · Standard by scope (50/50 split)
                     </p>
                   </div>
                 </div>
@@ -546,24 +546,25 @@ export function OverviewPage({
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2DFD7] dark:border-[#2B2B33]">
                     <div className="space-y-0.5">
                       <p className="text-xs font-medium text-[#93560D] dark:text-[#E5AE52]">
-                        Ongoing Stewardship
+                        Ongoing Cyber Governance
                       </p>
                       <h3 className="font-display text-xl font-bold text-[#141416] dark:text-[#F5F3EE]">
-                        02. Advisory &amp; Governance Retainer
+                        02. Cyber Guard &amp; Advisory Retainers
                       </h3>
                     </div>
                     <div className="sm:text-right">
                       <p className="font-mono-tabular text-xl font-bold text-[#141416] dark:text-[#F5F3EE]">
-                        $550 <span className="text-sm font-normal text-stone-400 dark:text-[#6E6A63]">/</span> $950<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
+                        $595 <span className="text-sm font-normal text-stone-400 dark:text-[#6E6A63]">/</span> $1,050<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
                       </p>
                       <p className="text-xs text-stone-500 dark:text-[#A6A29A]">
-                        &lt;250 · 250+ attendance · Month-to-month
+                        Multi-site from $1,650/mo · Month-to-month
                       </p>
                     </div>
                   </div>
                   <p className="text-sm text-stone-600 dark:text-[#D4D0C8] leading-relaxed">
-                    Weekly Friday 3:45 PM LineCheck pre-flight verification, Monthly 30-minute
-                    Executive Ops Sync, MFA/vault governance, and Quarterly Elder Board briefs.
+                    Monthly MFA/DMARC &amp; access sweeps, quarterly phishing briefs, wire-fraud
+                    dual control, Friday remote cloud LineChecks, and quarterly Elder Board Risk
+                    Scorecards. Cyber hygiene &amp; governance—not 24/7 SOC response.
                   </p>
                 </div>
                 <a
@@ -658,15 +659,15 @@ export function OverviewPage({
               </p>
               <div className="space-y-2 pt-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Under 250 Weekly</span>
+                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Founding Partner</span>
                   <span className="font-mono-tabular text-2xl font-bold text-[#141416] dark:text-white">
-                    $950
+                    $1,500
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">250+ Weekly</span>
+                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Standard Rate</span>
                   <span className="font-mono-tabular text-2xl font-bold text-[#141416] dark:text-white">
-                    $1,800
+                    $1,800–$2,500
                   </span>
                 </div>
               </div>
@@ -674,13 +675,13 @@ export function OverviewPage({
                 <div className="flex justify-between gap-3">
                   <dt className="text-stone-500 dark:text-[#A6A29A]">50% at Kickoff</dt>
                   <dd className="font-mono-tabular font-semibold text-[#141416] dark:text-[#F5F3EE]">
-                    $475 / $900
+                    $750 / $900–$1,250
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-stone-500 dark:text-[#A6A29A]">50% on Day 14</dt>
                   <dd className="font-mono-tabular font-semibold text-[#141416] dark:text-[#F5F3EE]">
-                    $475 / $900
+                    $750 / $900–$1,250
                   </dd>
                 </div>
               </dl>
@@ -691,26 +692,26 @@ export function OverviewPage({
 
             <div className="p-6 sm:p-7 space-y-3">
               <p className="text-xs font-semibold text-stone-500 dark:text-[#A6A29A]">
-                02 · Advisory Retainer
+                02 · Cyber-Governance Retainers
               </p>
               <div className="space-y-2 pt-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Under 250 Weekly</span>
+                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Cyber Guard (150–350)</span>
                   <span className="font-mono-tabular text-2xl font-bold text-[#141416] dark:text-white">
-                    $550<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
+                    $595<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">250+ Weekly</span>
+                  <span className="text-sm text-stone-600 dark:text-[#D4D0C8]">Advisory &amp; Gov (300–900)</span>
                   <span className="font-mono-tabular text-2xl font-bold text-[#141416] dark:text-white">
-                    $950<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
+                    $1,050<span className="text-xs font-normal text-stone-500 dark:text-[#A6A29A]">/mo</span>
                   </span>
                 </div>
               </div>
               <dl className="pt-3 border-t border-[#E2DFD7] dark:border-[#2B2B33] space-y-1.5 text-xs sm:text-sm text-stone-600 dark:text-[#D4D0C8]">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-stone-500 dark:text-[#A6A29A]">Billing Date</dt>
-                  <dd className="font-medium text-[#141416] dark:text-[#F5F3EE]">1st of each month</dd>
+                  <dt className="text-stone-500 dark:text-[#A6A29A]">Multi-Site (1,000+)</dt>
+                  <dd className="font-mono-tabular font-semibold text-[#141416] dark:text-[#F5F3EE]">$1,650+/mo</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-stone-500 dark:text-[#A6A29A]">Contract Term</dt>

@@ -61,13 +61,15 @@ Accurate facts about LineCheck Tech Advisory, LLC:
 - Free First Step: Free 30-Minute Discovery Call (Google Meet, phone call, or in-person in Dickson / Greater Nashville). Zero sales pitch; church leaders leave with clear, practical next steps.
 - Pricing & Payment Options (flat, transparent church-sized rates):
   1. 14-Day Tech Soundcheck (campus & cloud audit + plain-English 1-page priority plan for pastors & elders):
-     - Under 250 weekly attendance: $950 flat ($475 deposit at kickoff / $475 upon delivery of final plan).
-     - 250+ weekly attendance: $1,800 flat ($900 deposit at kickoff / $900 upon delivery).
-  2. Advisory & Governance Retainer (ongoing monthly stewardship, Friday readiness reviews, 501(c)(3) SaaS oversight, vault/MFA hygiene, leadership guidance):
-     - Under 250 weekly attendance: $550/month (month-to-month, cancel anytime).
-     - 250+ weekly attendance: $950/month (month-to-month, cancel anytime).
+     - Founding Partner rate (limited slots): $1,500 flat ($750 deposit at kickoff / $750 upon Day 14 delivery).
+     - Standard rate: $1,800–$2,500 flat based on campus size/scope (50% kickoff / 50% Day 14 delivery).
+  2. Ongoing Retainers (month-to-month, cancel anytime with 30-day notice):
+     - Cyber Guard (150–350 weekly attendance): $595/month — monthly cloud/MFA/DMARC & access sweep, quarterly phishing drill + 10-min staff brief, wire-fraud dual-control checklist, and quarterly 1-page Elder Board Risk Scorecard.
+     - Advisory & Cyber Governance (300–900 weekly attendance): $1,050/month — everything in Cyber Guard plus weekly Friday remote cloud LineCheck, monthly 30-minute Executive Ops Sync, and ongoing vendor/roadmap guidance.
+     - Multi-Site / Complex (1,000+ weekly attendance): Starting at $1,650/month (scoped in writing).
   3. Capital & Upgrade Guidance (TPM — independent second opinion on sanctuary A/V, Wi-Fi, camera/livestream, or network upgrade quotes; vendor RFP review & Saturday pre-launch testing):
-     - Starting at $1,500 fixed milestone quote (50% at RFP kickoff / 50% after Saturday test; never a percentage of hardware spend).
+     - Starting at $1,500 fixed milestone quote (typical $1,500–$3,500; 50% at RFP kickoff / 50% after Saturday test; never a percentage of hardware spend).
+- Scope & Liability Guardrails: LineCheck provides cyber hygiene, governance, and monitoring reviews—not 24/7 SOC incident response or guaranteed breach prevention. Churches contract and pay A/V, cabling, and low-voltage vendors directly.
 - Payment Methods: ACH bank transfer (preferred, zero processing fees) or church check (Net-15 invoices payable to LineCheck Tech Advisory, LLC; W-9 and itemized scope documentation provided for elders or finance committees).
 - Pastor-to-Pastor Referral Credit: When a church is referred by a fellow Middle Tennessee church leader and starts an engagement, the referring church receives a $250 stewardship credit.
 - Common Problems Solved: Kids Check-In & label printer reliability (e.g. Planning Center, thermal label printers), Sanctuary Wi-Fi & livestream stability, recovering 501(c)(3) nonprofit software grants (Google Workspace for Nonprofits, Microsoft 365, TechSoup) and cutting overlapping SaaS bills, unbiased second opinions on A/V or IT quotes, password vault & MFA continuity so one volunteer leaving never locks out the church, and repeatable Friday/Sunday readiness checklists.

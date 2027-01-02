@@ -35,7 +35,7 @@ const SAMPLE_FINDINGS = [
     finding:
       'Domain registrar, livestream account, and Planning Center admin sit under one volunteer’s personal Gmail with no elder recovery path.',
     action: 'Move credentials to a church-owned password vault with hardware/app MFA backup.',
-    impact: 'Zero single-person lockout risk',
+    impact: 'Reduced single-person lockout risk',
   },
   {
     id: 'f-grants',
@@ -82,16 +82,18 @@ Founder: Josh Felts, B.S. in Computer Science
 - 100% Vendor-Neutral Advisory: Zero hardware markups, zero vendor commissions, zero kickbacks.
 - Full Church Ownership: Your church owns every domain, cloud account, password vault, software license, and contractor invoice directly.
 - Documentation Ready: W-9 and itemized plain-English scope provided before kickoff.
-- Strict Privacy Guarantee: Campus details and quotes remain confidential; church names/logos are never published without a signed revocable Release Form.
+- Scope Guardrail: Cyber hygiene, governance, and monitoring reviews—not 24/7 SOC incident response or guaranteed breach prevention.
+- Privacy First: Campus details and quotes remain confidential; church names/logos are never published without a signed revocable Release Form.
 
 2. FLAT ATTENDANCE-SIZED PRICING
 - Free First Step: 30-Minute Discovery Call ($0, no sales pitch).
 - 14-Day Tech Soundcheck (Campus & Cloud Audit + 1-Page Priority Plan):
-    • Under 250 Weekly Attendance: $950 flat ($475 kickoff / $475 Day 14 delivery)
-    • 250+ Weekly Attendance: $1,800 flat ($900 kickoff / $900 Day 14 delivery)
-- Advisory & Governance Retainer (Month-to-Month, cancel anytime with 30-day notice):
-    • Under 250 Weekly Attendance: $550/month
-    • 250+ Weekly Attendance: $950/month
+    • Founding Partner Rate: $1,500 flat ($750 kickoff / $750 Day 14 delivery)
+    • Standard Rate: $1,800–$2,500 flat (50% kickoff / 50% Day 14 delivery)
+- Ongoing Cyber-Governance Retainers (Month-to-Month, cancel anytime with 30-day notice):
+    • Cyber Guard (150–350 weekly): $595/month
+    • Advisory & Cyber Governance (300–900 weekly): $1,050/month
+    • Multi-Site / Complex (1,000+ weekly): Starting at $1,650/month
 - Capital & Upgrade Guidance (Independent 3-Bid Review & Saturday Pre-Launch Test):
     • Starting at $1,500 fixed milestone quote (50% RFP kickoff / 50% after Saturday test; never a % of hardware spend)
 
@@ -419,17 +421,26 @@ export function DeliverablePreviewBand({
                       <td className="py-2.5 px-4 font-semibold text-[#141416] dark:text-[#F5F3EE]">
                         14-Day Tech Soundcheck
                       </td>
-                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$950 flat</td>
-                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$1,800 flat</td>
+                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$1,500 Founding</td>
+                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$1,800–$2,500 Std.</td>
                       <td className="py-2.5 px-4">50% at kickoff · 50% on Day 14 plan delivery</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 px-4 font-semibold text-[#141416] dark:text-[#F5F3EE]">
-                        Advisory &amp; Governance Retainer
+                        Cyber Guard / Advisory &amp; Cyber Gov
                       </td>
-                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$550 / mo</td>
-                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$950 / mo</td>
+                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$595 / mo</td>
+                      <td className="py-2.5 px-4 font-mono-tabular font-semibold">$1,050 / mo</td>
                       <td className="py-2.5 px-4">Month-to-month · cancel anytime (30-day notice)</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[#141416] dark:text-[#F5F3EE]">
+                        Multi-Site / Complex (1,000+ weekly)
+                      </td>
+                      <td className="py-2.5 px-4 font-mono-tabular font-semibold" colSpan={2}>
+                        Starting at $1,650 / mo
+                      </td>
+                      <td className="py-2.5 px-4">Scoped in writing · Month-to-month</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 px-4 font-semibold text-[#141416] dark:text-[#F5F3EE]">

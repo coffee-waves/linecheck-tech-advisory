@@ -43,7 +43,7 @@ const SMOKE_TEST_ITEMS: {
   {
     id: 'st-pricing',
     offering: 'Tiered Pricing & 30-Min Call Intake',
-    verify: 'Confirm $950 (<250) / $1,800 (250+) Soundcheck, $550/$950 Retainer, ACH/Net-15 options, and submit a test inquiry.',
+    verify: 'Confirm $1,500 Founding / $1,800–$2,500 Soundcheck, $595/$1,050/$1,650+ Retainers, ACH/Net-15 options, and submit a test inquiry.',
     view: 'overview',
   },
   {
