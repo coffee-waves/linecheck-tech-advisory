@@ -1,0 +1,18 @@
+"[CHURCH NAME] — 3RD-PARTY APPS, SAAS & NONPROFIT LICENSE REGISTER",,,,,,,,,,,
+Per-Church Repository  |  Duplicate into each client folder. Never store raw passwords here—reference 1Password/Bitwarden item names.,,,,,,,,,,,
+,,,,,,,,,,,
+App / SaaS Platform,Category,Legal Account Owner,Admin Custodians (2+),MFA Enforced?,Nonprofit Grant?,Seats / Plan,Monthly Cost ($),Annual Cost ($),Renewal Date,Integrations / Sync,Vault Item Ref & Notes
+Microsoft 365 / Google Workspace,Email & Cloud Docs,[Church Legal Name],XP + Ops Dir,Yes,Yes (Nonprofit),12 Staff,$30,$360,Annual,SSO to ChMS / SharePoint,Vault: IT / Cloud Global Admin
+Planning Center / Pushpay / Breeze,ChMS & Check-In,[Church Legal Name],XP + Kids Dir,Yes,N/A,Core + Check-Ins,$220,"$2,640",Monthly,Syncs to Giving & Brother Printers,Vault: Ops / ChMS Admin
+Online Giving Platform,Donor & Finance,[Church Legal Name],XP + Finance Chair,Yes,N/A,Standard,$150,"$1,800",Monthly,Exports to QuickBooks Online,Vault: Exec / Giving Admin
+QuickBooks Online,Accounting & Payroll,[Church Legal Name],Treasurer + XP,Yes,Yes (TechSoup),Plus Nonprofit,$8,$96,Annual,Receives giving deposits,Vault: Exec / QuickBooks
+1Password / Bitwarden,Password Vault,[Church Legal Name],XP + Ops Dir,Yes,Eligible,Teams (10),$30,$360,Annual,Stores all church credentials,Recovery Kit in office safe
+ProPresenter,Sanctuary Presentation,[Church Legal Name],Worship / Media Lead,N/A,N/A,Campus License,$25,$300,Annual,CCLI SongSelect integration,Vault: Media / ProPresenter
+Resi / BoxCast / YouTube Live,Livestreaming,[Church Legal Name],Media Lead + Ops,Yes,N/A,Pro Encoder,$129,"$1,548",Monthly,Pushes to Website & YouTube,Vault: Media / Streaming
+Canva / Adobe Creative Cloud,Communications,[Church Legal Name],Comms Lead,Yes,Yes (Free/Disc),Nonprofit Team,$0,$0,Annual,Brand kit & Sunday graphics,Vault: Media / Design
+Zoom / VoIP Phone System,Communications,[Church Legal Name],Ops Dir,Yes,Yes (TechSoup),2 Hosts + 5 Lines,$85,"$1,020",Monthly,Office auto-attendant,Vault: IT / VoIP Portal
+Domain Registrar & Cloudflare DNS,Web & Email Security,[Church Legal Name],XP + Ops Dir,Yes,N/A,Free DNS + Domain,$2,$24,Annual,SPF / DKIM / DMARC records,Vault: IT / Domain & DNS
+Website Host / CMS,Public Website,[Church Legal Name],Comms Lead + Ops,Yes,N/A,Standard,$35,$420,Annual,Embeds Giving & Sermons,Vault: Media / Website
+[Additional App / Texting / Door App],Other,,,,,,$0,$0,,,
+[Additional App],Other,,,,,,$0,$0,,,
+TOTAL 3RD-PARTY SAAS SPEND,,,,,,,$714,"$8,568",,0 Apps Missing MFA,

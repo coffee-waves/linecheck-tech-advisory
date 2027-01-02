@@ -1,0 +1,6 @@
+{
+  "name": "LineCheck Tech Advisory",
+  "description": "Vendor-neutral church technology advisory, Sunday readiness checklists, client operations hub, and portfolio platform for Middle Tennessee churches.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

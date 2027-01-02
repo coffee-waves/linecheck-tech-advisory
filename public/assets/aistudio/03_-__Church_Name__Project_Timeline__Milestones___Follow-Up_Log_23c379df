@@ -1,0 +1,91 @@
+﻿[Church Name] — Project Timeline, Milestones & Follow-Up Log
+LineCheck Tech Advisory, LLC · Active Engagement Record
+Active SOW ID: SOW-202X-XXX | Engagement Type: [Tech Soundcheck / Advisory Retainer / Capital TPM]
+
+
+________________
+
+
+1. Active SOW Summary & Boundaries
+* Scope Snapshot: [Brief 2-sentence summary of active engagement deliverables]
+* Contract Term / Target Completion: [Start Date] → [End / Renewal Date]
+* Fee & Billing Terms: [e.g., $1,400/mo billed 1st of month | or $4,500 fixed 50/50]
+* Out-of-Scope Reminders: Hardware/licensing billed directly to church; licensed local contractors handle physical cabling/A/V mounting; no 24/7 daytime break-fix helpdesk.
+
+
+________________
+
+
+2. Project Timeline & Milestone Tracker
+Phase / Milestone
+	Key Deliverable
+	Owner
+	Target Date
+	Status
+	Sign-Off Date
+	Phase 1: Discovery
+	Campus walkthrough, invoice audit & access check
+	Josh + Ops Dir
+	[MM/DD]
+	[Done / Open]
+	[MM/DD]
+	Phase 2: Stabilization
+	MFA, DMARC, 1Password vault & offboarding SOP
+	Josh + XP
+	[MM/DD]
+	[Open]
+	—
+	Phase 3: Grant Recovery
+	TechSoup + M365/Google Nonprofit activation
+	Josh + Finance
+	[MM/DD]
+	[Open]
+	—
+	Phase 4: Campus / Vendor
+	3-Bid RFP, local partner install & dress-rehearsal UAT
+	Josh + Partner
+	[MM/DD]
+	[Planned]
+	—
+	Phase 5: Handover
+	Laminated Volunteer Runbooks & Elder Board 1-Pager
+	Josh
+	[MM/DD]
+	[Planned]
+	—
+	
+
+________________
+
+
+3. Running Monthly Executive Ops Sync Notes
+(Add newest meeting at the top. Keep every meeting to 30 minutes with clear owners and due dates.)
+[MM/DD/YYYY] — Monthly Executive Ops Sync
+* Attendees: Josh Felts, [Executive Pastor / Ops Director]
+* Sunday Health Recap (Past 4 Weeks): [e.g., 4/4 smooth Sundays; zero Check-In printer drops]
+* Active Roadmap & Vendor Updates:
+   * [Update #1]
+   * [Update #2]
+* Upcoming Calendar Lookahead (Next 60 Days): [Easter / VBS / Staff Hire / Renewal]
+* Action Items & Follow-Ups:
+   * [Action item] — Owner: [Name] · Due: [MM/DD]
+   * [Action item] — Owner: [Name] · Due: [MM/DD]
+
+
+________________
+
+
+4. Friday LineCheck Exceptions & Incident Log
+(Normal all-green Fridays need no entry here; log only warnings caught, incidents resolved, or root-cause fixes.)
+
+
+Date
+	System / Channel
+	Issue Observed
+	Resolution / Root-Cause Fix
+	Status
+	[MM/DD/YYYY]
+	[e.g., Nursery Wi-Fi AP]
+	[AP showed offline during Fri 3:45 PM check]
+	[Remotely cycled PoE switch port; verified -58 dBm signal before weekend]
+	Resolved

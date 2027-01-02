@@ -1,0 +1,637 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted LineCheck founder/admin RBAC record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["founder", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "SeedStatus": {
+      "title": "Starter Seed Status",
+      "description": "Idempotent sentinel tracking one-click Founder starter data import.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededByUid", "createdAt", "updatedAt"]
+    },
+    "Checklist": {
+      "title": "Saved Checklist",
+      "description": "Private per-user LineCheck checklist with bounded items list and completion tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Sunday Readiness",
+            "Security & Governance",
+            "Client Onboarding",
+            "Capital / UAT",
+            "Custom"
+          ]
+        },
+        "cadence": { "type": "string", "maxLength": 80 },
+        "campusTag": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "updatedAtLabel": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array", "description": "Bounded array of up to 50 checklist item maps." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "cadence",
+        "campusTag",
+        "notes",
+        "updatedAtLabel",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicPortfolioStudy": {
+      "title": "Public Portfolio Case Study",
+      "description": "Privacy-sanitized public projection of a published case study with zero unreleased church PII.",
+      "type": "object",
+      "properties": {
+        "portfolioId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "displayLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "countyCityState": { "type": "string", "maxLength": 100 },
+        "attendanceCampuses": { "type": "string", "maxLength": 120 },
+        "serviceTier": {
+          "type": "string",
+          "enum": [
+            "14-Day Tech Soundcheck",
+            "Advisory & Governance Retainer",
+            "Capital & Migration TPM"
+          ]
+        },
+        "timeframe": { "type": "string", "maxLength": 60 },
+        "publishedOnWeb": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "beforeSundayRisk": { "type": "string", "maxLength": 500 },
+        "beforeStewardshipRisk": { "type": "string", "maxLength": 500 },
+        "beforeGovernanceRisk": { "type": "string", "maxLength": 500 },
+        "deliverables": { "type": "array", "description": "Up to 10 concrete deliverable strings." },
+        "metrics": { "type": "array", "description": "Exactly 3 quantified outcome metric maps." },
+        "platformsCovered": { "type": "array", "description": "Up to 15 platform label strings." },
+        "approvedQuote": { "type": "string", "maxLength": 600 },
+        "approvedAttribution": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portfolioId",
+        "displayLabel",
+        "countyCityState",
+        "attendanceCampuses",
+        "serviceTier",
+        "timeframe",
+        "publishedOnWeb",
+        "isSample",
+        "headline",
+        "beforeSundayRisk",
+        "beforeStewardshipRisk",
+        "beforeGovernanceRisk",
+        "deliverables",
+        "metrics",
+        "platformsCovered",
+        "approvedQuote",
+        "approvedAttribution",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioRecord": {
+      "title": "Internal Portfolio Case Study Record",
+      "description": "Founder-only complete Case Study & Outcomes Worksheet including internal church name and release state.",
+      "type": "object",
+      "properties": {
+        "portfolioId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "actualChurchName": { "type": "string", "maxLength": 160 },
+        "anonymizedLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "countyCityState": { "type": "string", "maxLength": 100 },
+        "attendanceCampuses": { "type": "string", "maxLength": 120 },
+        "serviceTier": {
+          "type": "string",
+          "enum": [
+            "14-Day Tech Soundcheck",
+            "Advisory & Governance Retainer",
+            "Capital & Migration TPM"
+          ]
+        },
+        "engagementStatus": {
+          "type": "string",
+          "enum": ["Committed", "Onboarding", "Active Retainer", "Completed"]
+        },
+        "timeframe": { "type": "string", "maxLength": 60 },
+        "referralSource": { "type": "string", "maxLength": 160 },
+        "releaseSigned": { "type": "boolean" },
+        "displayPermission": {
+          "type": "string",
+          "enum": [
+            "Anonymized Only",
+            "Named + City",
+            "Named + Logo + Quote",
+            "Private Reference Calls Only"
+          ]
+        },
+        "publishedOnWeb": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "beforeSundayRisk": { "type": "string", "maxLength": 500 },
+        "beforeStewardshipRisk": { "type": "string", "maxLength": 500 },
+        "beforeGovernanceRisk": { "type": "string", "maxLength": 500 },
+        "deliverables": { "type": "array" },
+        "metrics": { "type": "array" },
+        "platformsCovered": { "type": "array" },
+        "approvedQuote": { "type": "string", "maxLength": 600 },
+        "approvedAttribution": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portfolioId",
+        "actualChurchName",
+        "anonymizedLabel",
+        "countyCityState",
+        "attendanceCampuses",
+        "serviceTier",
+        "engagementStatus",
+        "timeframe",
+        "referralSource",
+        "releaseSigned",
+        "displayPermission",
+        "publishedOnWeb",
+        "isSample",
+        "headline",
+        "beforeSundayRisk",
+        "beforeStewardshipRisk",
+        "beforeGovernanceRisk",
+        "deliverables",
+        "metrics",
+        "platformsCovered",
+        "approvedQuote",
+        "approvedAttribution",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClientEngagement": {
+      "title": "Client Engagement & SOW Record",
+      "description": "Founder-only master client, contract, MRR, payment, and follow-up tracker row.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "cityState": { "type": "string", "maxLength": 100 },
+        "weeklyAttendance": { "type": "string", "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["Onboarding", "Active Soundcheck", "Active Retainer", "Active TPM Project", "Completed"]
+        },
+        "serviceTier": {
+          "type": "string",
+          "enum": ["14-Day Tech Soundcheck", "Advisory & Governance Retainer", "Capital & Migration TPM"]
+        },
+        "sowId": { "type": "string", "maxLength": 40 },
+        "monthlyMrr": { "type": "number" },
+        "signedSowValue": { "type": "number" },
+        "totalCollected": { "type": "number" },
+        "unpaidAr": { "type": "number" },
+        "openFollowUps": { "type": "number" },
+        "health": { "type": "string", "enum": ["Green", "Yellow", "Red"] },
+        "primarySponsor": { "type": "string", "maxLength": 140 },
+        "termSummary": { "type": "string", "maxLength": 200 },
+        "nextAction": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientId",
+        "churchName",
+        "cityState",
+        "weeklyAttendance",
+        "status",
+        "serviceTier",
+        "sowId",
+        "monthlyMrr",
+        "signedSowValue",
+        "totalCollected",
+        "unpaidAr",
+        "openFollowUps",
+        "health",
+        "primarySponsor",
+        "termSummary",
+        "nextAction",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChurchProfile": {
+      "title": "Church Information Repository & VLAN Profile",
+      "description": "Founder-only operational repository containing contacts, WAN failover, VLAN map, and governance log (no raw passwords).",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "churchName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "legalEntityName": { "type": "string", "maxLength": 180 },
+        "einLastFour": { "type": "string", "maxLength": 24 },
+        "campusAddress": { "type": "string", "maxLength": 200 },
+        "weeklyAttendance": { "type": "string", "maxLength": 100 },
+        "serviceTimes": { "type": "string", "maxLength": 200 },
+        "highAttendanceDates": { "type": "string", "maxLength": 200 },
+        "primaryDomain": { "type": "string", "maxLength": 120 },
+        "emailPlatform": { "type": "string", "maxLength": 120 },
+        "dnsProvider": { "type": "string", "maxLength": 140 },
+        "primaryIsp": { "type": "string", "maxLength": 200 },
+        "secondaryFailover": { "type": "string", "maxLength": 200 },
+        "failoverLastTested": { "type": "string", "maxLength": 40 },
+        "coreFirewall": { "type": "string", "maxLength": 200 },
+        "closetLocation": { "type": "string", "maxLength": 160 },
+        "upsBackup": { "type": "string", "maxLength": 160 },
+        "chmsApp": { "type": "string", "maxLength": 140 },
+        "checkinStations": { "type": "string", "maxLength": 200 },
+        "spareKitLocation": { "type": "string", "maxLength": 200 },
+        "productionRig": { "type": "string", "maxLength": 300 },
+        "mfaEnforced": { "type": "string", "enum": ["Yes", "In Progress", "No"] },
+        "spfStatus": { "type": "string", "maxLength": 40 },
+        "dkimStatus": { "type": "string", "maxLength": 40 },
+        "dmarcPolicy": { "type": "string", "maxLength": 80 },
+        "backupTarget": { "type": "string", "maxLength": 200 },
+        "lastRestoreTest": { "type": "string", "maxLength": 40 },
+        "lastUpdated": { "type": "string", "maxLength": 32 },
+        "contacts": { "type": "array" },
+        "vlans": { "type": "array" },
+        "decisions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientId",
+        "churchName",
+        "legalEntityName",
+        "einLastFour",
+        "campusAddress",
+        "weeklyAttendance",
+        "serviceTimes",
+        "highAttendanceDates",
+        "primaryDomain",
+        "emailPlatform",
+        "dnsProvider",
+        "primaryIsp",
+        "secondaryFailover",
+        "failoverLastTested",
+        "coreFirewall",
+        "closetLocation",
+        "upsBackup",
+        "chmsApp",
+        "checkinStations",
+        "spareKitLocation",
+        "productionRig",
+        "mfaEnforced",
+        "spfStatus",
+        "dkimStatus",
+        "dmarcPolicy",
+        "backupTarget",
+        "lastRestoreTest",
+        "lastUpdated",
+        "contacts",
+        "vlans",
+        "decisions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SaasEntry": {
+      "title": "3rd-Party SaaS & License Entry",
+      "description": "Founder-only SaaS, nonprofit grant, MFA compliance, and Vault reference entry per church.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "legalOwner": { "type": "string", "maxLength": 160 },
+        "adminCustodians": { "type": "string", "maxLength": 120 },
+        "mfaEnforced": { "type": "string", "enum": ["Yes", "No", "N/A"] },
+        "nonprofitGrant": { "type": "string", "maxLength": 80 },
+        "seatsPlan": { "type": "string", "maxLength": 80 },
+        "monthlyCost": { "type": "number" },
+        "renewalCycle": { "type": "string", "maxLength": 40 },
+        "integrations": { "type": "string", "maxLength": 200 },
+        "vaultRef": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientId",
+        "platform",
+        "category",
+        "legalOwner",
+        "adminCustodians",
+        "mfaEnforced",
+        "nonprofitGrant",
+        "seatsPlan",
+        "monthlyCost",
+        "renewalCycle",
+        "integrations",
+        "vaultRef",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectMilestone": {
+      "title": "Project Milestone",
+      "description": "5-phase engagement milestone tracker per church.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phase": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "deliverable": { "type": "string", "maxLength": 240 },
+        "owner": { "type": "string", "maxLength": 100 },
+        "targetDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Done", "Open", "Planned"] },
+        "signOffDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "phase", "deliverable", "owner", "targetDate", "status", "signOffDate", "createdAt", "updatedAt"]
+    },
+    "MonthlySyncNote": {
+      "title": "Monthly Executive Ops Sync Note",
+      "description": "30-minute executive ops sync recap and action items.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 32 },
+        "attendees": { "type": "string", "maxLength": 200 },
+        "sundayHealthRecap": { "type": "string", "maxLength": 500 },
+        "roadmapUpdates": { "type": "array" },
+        "upcomingLookahead": { "type": "string", "maxLength": 300 },
+        "actionItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "date", "attendees", "sundayHealthRecap", "roadmapUpdates", "upcomingLookahead", "actionItems", "createdAt", "updatedAt"]
+    },
+    "FridayException": {
+      "title": "Friday LineCheck Exception",
+      "description": "Incident and root-cause resolution record from Friday 3:45 PM LineCheck.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 32 },
+        "systemChannel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "issueObserved": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "resolution": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Resolved", "Monitoring", "Open"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "date", "systemChannel", "issueObserved", "resolution", "status", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "Pastor-to-Pastor Referral",
+      "description": "Warm referral pipeline record with $250 stewardship credit tracking.",
+      "type": "object",
+      "properties": {
+        "dateLogged": { "type": "string", "maxLength": 32 },
+        "referringPastor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "referringChurch": { "type": "string", "maxLength": 160 },
+        "referredChurch": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "referredLeader": { "type": "string", "maxLength": 140 },
+        "stage": {
+          "type": "string",
+          "enum": ["Warm Intro", "60-Min Triage Scheduled", "Proposal Sent", "Won", "Not Now"]
+        },
+        "wonRevenue": { "type": "number" },
+        "creditEligible": { "type": "boolean" },
+        "creditPaid": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "dateLogged",
+        "referringPastor",
+        "referringChurch",
+        "referredChurch",
+        "referredLeader",
+        "stage",
+        "wonRevenue",
+        "creditEligible",
+        "creditPaid",
+        "isSample",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TriageInquiry": {
+      "title": "60-Minute Triage Inquiry",
+      "description": "Publicly submittable, founder-readable consultation request.",
+      "type": "object",
+      "properties": {
+        "submittedAtLabel": { "type": "string", "maxLength": 32 },
+        "churchName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "leaderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "weeklyAttendance": { "type": "string", "maxLength": 60 },
+        "interest": {
+          "type": "string",
+          "enum": ["14-Day Tech Soundcheck", "Advisory & Governance Retainer", "Capital & Migration TPM"]
+        },
+        "referredBy": { "type": "string", "maxLength": 140 },
+        "primaryPainPoint": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submittedAtLabel",
+        "churchName",
+        "leaderName",
+        "role",
+        "email",
+        "weeklyAttendance",
+        "interest",
+        "referredBy",
+        "primaryPainPoint",
+        "createdAt"
+      ]
+    },
+    "ReleaseAuthorization": {
+      "title": "Client Case Study & Logo Release Authorization",
+      "description": "Publicly submittable, founder-readable signed release form record.",
+      "type": "object",
+      "properties": {
+        "submittedAtLabel": { "type": "string", "maxLength": 40 },
+        "churchName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "cityCountyState": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "leaderNameTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "engagementType": {
+          "type": "string",
+          "enum": ["14-Day Tech Soundcheck", "Advisory & Governance Retainer", "Capital & Migration TPM"]
+        },
+        "optionAAnonymized": { "type": "boolean" },
+        "optionBNamedCity": { "type": "boolean" },
+        "optionCLogoDisplay": { "type": "boolean" },
+        "optionDApprovedQuote": { "type": "boolean" },
+        "optionEPrivateRefCalls": { "type": "boolean" },
+        "approvedQuoteText": { "type": "string", "maxLength": 800 },
+        "approvedAttribution": { "type": "string", "maxLength": 160 },
+        "signatureName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "authorizationDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submittedAtLabel",
+        "churchName",
+        "cityCountyState",
+        "leaderNameTitle",
+        "engagementType",
+        "optionAAnonymized",
+        "optionBNamedCity",
+        "optionCLogoDisplay",
+        "optionDApprovedQuote",
+        "optionEPrivateRefCalls",
+        "approvedQuoteText",
+        "approvedAttribution",
+        "signatureName",
+        "authorizationDate",
+        "createdAt"
+      ]
+    },
+    "WorkspaceFile": {
+      "title": "Pinned Workspace File",
+      "description": "Private per-user pinned Google Drive, Sheets, or Docs file link scoped strictly to ownerId.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientTag": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "driveFileId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "webViewLink": { "type": "string", "maxLength": 1000 },
+        "source": { "type": "string", "enum": ["picker", "drive", "sheets", "docs"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientTag",
+        "driveFileId",
+        "name",
+        "mimeType",
+        "webViewLink",
+        "source",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceEmailLog": {
+      "title": "Workspace Sent Email Follow-Up Log",
+      "description": "Private per-user append-only audit log of sent Workspace follow-up emails.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientTag": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "gmailMessageId": { "type": "string", "maxLength": 160 },
+        "gmailThreadId": { "type": "string", "maxLength": 160 },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "clientTag",
+        "recipientEmail",
+        "subject",
+        "gmailMessageId",
+        "gmailThreadId",
+        "sentAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted Founder/Admin RBAC directory."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedStatus" },
+      "description": "Idempotent sentinel for one-click Founder starter data import."
+    },
+    "/checklists/{checklistId}": {
+      "schema": { "$ref": "#/entities/Checklist" },
+      "description": "Private per-user saved checklists strictly scoped to ownerId == request.auth.uid."
+    },
+    "/publicPortfolio/{studyId}": {
+      "schema": { "$ref": "#/entities/PublicPortfolioStudy" },
+      "description": "Privacy-sanitized public portfolio entries readable by all visitors; founder-managed."
+    },
+    "/portfolioRecords/{studyId}": {
+      "schema": { "$ref": "#/entities/PortfolioRecord" },
+      "description": "Founder-only complete Case Study & Outcomes Worksheets."
+    },
+    "/clients/{clientDocId}": {
+      "schema": { "$ref": "#/entities/ClientEngagement" },
+      "description": "Founder-only master client, contract, MRR, and AR tracker."
+    },
+    "/churchProfiles/{clientId}": {
+      "schema": { "$ref": "#/entities/ChurchProfile" },
+      "description": "Founder-only church repository, contacts, VLAN segmentation, and governance decisions."
+    },
+    "/saasEntries/{saasId}": {
+      "schema": { "$ref": "#/entities/SaasEntry" },
+      "description": "Founder-only 3rd-party SaaS and nonprofit license register."
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/ProjectMilestone" },
+      "description": "Founder-only 5-phase project timeline milestones."
+    },
+    "/syncNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/MonthlySyncNote" },
+      "description": "Founder-only running monthly executive ops sync notes."
+    },
+    "/fridayExceptions/{exceptionId}": {
+      "schema": { "$ref": "#/entities/FridayException" },
+      "description": "Founder-only Friday 3:45 PM LineCheck exception & incident log."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Founder-only pastor-to-pastor referral pipeline & $250 credit tracker."
+    },
+    "/triageInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/TriageInquiry" },
+      "description": "Write-only public triage consultation intake; readable and manageable only by Founder."
+    },
+    "/releaseAuthorizations/{releaseId}": {
+      "schema": { "$ref": "#/entities/ReleaseAuthorization" },
+      "description": "Write-only public release authorization intake; readable and revocable only by Founder."
+    },
+    "/workspaceFiles/{fileDocId}": {
+      "schema": { "$ref": "#/entities/WorkspaceFile" },
+      "description": "Private per-user pinned Workspace file links strictly scoped to ownerId == request.auth.uid."
+    },
+    "/workspaceEmailLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkspaceEmailLog" },
+      "description": "Private per-user sent Workspace follow-up email log strictly scoped to ownerId == request.auth.uid."
+    }
+  }
+}

@@ -1,2 +1,59 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
-  publish = "."
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+  environment = { NPM_FLAGS = "--legacy-peer-deps" }
+
+[functions]
+  node_bundler = "esbuild"
+
+# Baseline HTTP security headers for static CDN responses.
+# Intentionally omits Cross-Origin-Opener-Policy = "same-origin" so Google/Microsoft OAuth popups keep window.opener.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+# Ask LineCheck streaming AI chatbot
+[[redirects]]
+  from = "/api/chat"
+  to = "/.netlify/functions/chat"
+  status = 200
+  force = true
+
+# Microsoft 365 OAuth 2.0 callback & Microsoft Graph API proxy
+[[redirects]]
+  from = "/auth/callback"
+  to = "/.netlify/functions/microsoft"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/auth/callback/"
+  to = "/.netlify/functions/microsoft"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/auth/microsoft/*"
+  to = "/.netlify/functions/microsoft"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/microsoft/*"
+  to = "/.netlify/functions/microsoft"
+  status = 200
+  force = true
+
+# Single-Page App fallback for client-side navigation
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

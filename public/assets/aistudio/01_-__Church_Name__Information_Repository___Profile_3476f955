@@ -1,0 +1,149 @@
+﻿[Church Name] — Church Information Repository & Profile
+LineCheck Tech Advisory, LLC · Client Operational Record
+Client ID: LC-XXX | Last Updated: [MM/DD/YYYY] | Lead TPM: Josh Felts
+
+
+CAUTION: SECURITY HYGIENE RULE: Never type raw passwords, API keys, bank account numbers, or member PII into this document. Store all credentials inside the church's 1Password / Bitwarden Vault and record only the Vault Item Name below.
+
+
+________________
+
+
+1. Points of Contact Directory
+Role
+	Name
+	Email
+	Mobile / Direct Phone
+	Preferred Contact & Decision Authority
+	Executive Sponsor (XP / Ops Dir)
+	[Name]
+	[email]
+	[phone]
+	Primary approver for SOWs, roadmaps & vendor spend
+	Lead Pastor
+	[Name]
+	[email]
+	[phone]
+	Executive stakeholder (quarterly board visibility)
+	Finance / Treasurer / Bookkeeper
+	[Name]
+	[email]
+	[phone]
+	Invoices, nonprofit 501(c)(3) docs & SaaS billing
+	Worship / Media / Production Dir
+	[Name]
+	[email]
+	[phone]
+	Sanctuary A/V, ProPresenter, livestream & volunteers
+	Kids / Family Ministry Director
+	[Name]
+	[email]
+	[phone]
+	Kids Check-In kiosks, iPads & Brother label printers
+	Lead Tech Volunteer
+	[Name]
+	[email]
+	[phone]
+	Sunday morning operations & campus troubleshooting
+	Facilities / Security Lead
+	[Name]
+	[email]
+	[phone]
+	Closet keys, cabling access, cameras & door locks
+	
+
+________________
+
+
+2. Ministry Profile & Sunday Rhythm
+* Legal Entity Name (for 501(c)(3) / Grants): [Legal Church Name, Inc.]
+* EIN (Last 4 Only for Reference): XX-XXX[####] (Full IRS Determination Letter stored in church finance vault)
+* Campus Address(es): [Street, City, TN ZIP]
+* Weekly Attendance: [e.g., 450 across 2 services]
+* Sunday Service Times: [e.g., 9:00 AM & 10:45 AM] (Kids Check-In peak: 8:40–9:10 AM & 10:25–10:55 AM)
+* Major High-Attendance Calendar Dates: Easter, Mother's Day, VBS, Back-to-School, Christmas Eve
+* Primary Domain & Email Platform: [churchdomain.org] on [Microsoft 365 Nonprofit / Google Workspace for Nonprofits]
+* Domain Registrar & DNS Provider: [e.g., Cloudflare — Vault Ref: IT / Domain & DNS]
+
+
+________________
+
+
+3. Campus Network & Infrastructure Architecture
+Internet & WAN Failover
+* Primary ISP: [Provider] | Circuit: [e.g., 1 Gbps Symmetrical Fiber] | Static IP: [Yes/No] | Account #: [####]
+* Secondary Failover (WAN2): [e.g., T-Mobile / Verizon 5G Business Modem or UniFi LTE] | Auto-Failover Tested: [MM/DD/YYYY]
+Core Hardware & Cloud Management
+* Core Firewall / Router: [e.g., UniFi Dream Machine Pro] (Cloud Dashboard: [unifi.ui.com] — Vault Ref: IT / UniFi Admin)
+* Main Network Closet Location: [e.g., Room 104 behind Worship Office — Key #3]
+* UPS Battery Backup Installed? [Yes / No — Model & Battery Replacement Year]
+Campus VLAN & Wi-Fi Segmentation Map
+VLAN ID
+	Network / Purpose
+	Subnet / Mask
+	Wi-Fi SSID
+	Isolation / Policy Notes
+	10
+	Staff & Church Office
+	192.168.10.0/24
+	[Church-Staff]
+	Protected WPA2/WPA3; office PCs & copiers
+	20
+	Kids Check-In (Priority)
+	192.168.20.0/24
+	[Church-CheckIn]
+	Hidden SSID; static DHCP for all Brother printers
+	30
+	Sanctuary A/V & Dante
+	192.168.30.0/24
+	Wired / [Church-AV]
+	EEE disabled; IGMP snooping configured; QoS priority
+	40
+	Cameras & Door Access
+	192.168.40.0/24
+	Wired Only
+	Segregated IoT/Security; no internet inbound
+	50
+	Congregation Guest Wi-Fi
+	192.168.50.0/22
+	[Church-Guest]
+	Client isolation ON; 2-hr DHCP lease; 10/3 Mbps cap
+	
+
+________________
+
+
+4. Kids Check-In & Sanctuary Production Snapshot
+* ChMS & Check-In App: [Planning Center Check-Ins / Breeze / Pushpay]
+* Check-In Stations: [#] iPads + [#] Brother QL-820NWB printers (Static IPs logged in 02 - 3rd-Party Apps & Asset Register)
+* Sunday Spare Kit Location: [e.g., Lobby Supply Cabinet, Shelf 2 — 1 Spare iPad + 1 Spare Printer + Extra Rolls]
+* Presentation & Livestream Rig: [ProPresenter 7 on Mac Studio] + [Resi / BoxCast / ATEM Encoder] (Wired Ethernet, local SD/SSD backup recording active, weekend OS updates paused)
+
+
+________________
+
+
+5. Email Security & Backup Baseline
+* MFA Enforced (Email, Giving, ChMS): [Yes / In Progress]
+* Email Authentication Status: SPF [Pass] · DKIM [Pass] · DMARC [p=quarantine / p=reject]
+* Cloud & Local Backup Target: [e.g., M365 SharePoint + Backblaze/Synology immutable copy] | Last Restore Test: [MM/DD/YYYY]
+
+
+________________
+
+
+6. Key Links & Governance Decision Log
+* Signed MSA & Active SOW: [Link to PDF in 02 - Signed Contracts & SOW Archive]
+* 50-Point Tech Soundcheck Workbook: [Link to Church's Duplicated Soundcheck Sheet]
+* 3rd-Party Apps, SaaS & Asset Register: [Link to File 02 in this folder]
+* Project Timeline & Monthly Sync Notes: [Link to File 03 in this folder]
+
+
+Date
+	Key Technical / Vendor Decision
+	Approved By
+	Notes / Budget Impact
+	[MM/DD/YYYY]
+	[e.g., Approved Microsoft 365 Nonprofit transition & 1Password rollout]
+	[XP Name]
+	[Saves $1,800/yr; eliminates shared logins]

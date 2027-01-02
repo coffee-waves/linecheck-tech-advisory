@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Nashville Carbon Design Tokens */
+  --color-carbon-950: #0F0F11;
+  --color-carbon-900: #17171B;
+  --color-carbon-850: #1C1C21;
+  --color-carbon-800: #222228;
+  --color-carbon-700: #2E2E36;
+  --color-carbon-600: #3E3E48;
+
+  --color-limestone-50: #F6F5F1;
+  --color-limestone-100: #EFECE6;
+  --color-limestone-200: #E2DFD7;
+  --color-limestone-300: #D1CCC1;
+
+  --color-brass-400: #E5AE52;
+  --color-brass-500: #D99B38;
+  --color-brass-600: #B46E15;
+  --color-brass-700: #93560D;
+}
+
+:root {
+  color-scheme: light;
+  --lc-canvas: #F6F5F1;
+  --lc-surface: #FFFFFF;
+  --lc-surface-subtle: #EFECE6;
+  --lc-border: #E2DFD7;
+  --lc-ink: #141416;
+  --lc-ink-muted: #57534E;
+  --lc-accent: #93560D;
+  --lc-accent-solid: #17171B;
+}
+
+.dark {
+  color-scheme: dark;
+  --lc-canvas: #0F0F11;
+  --lc-surface: #17171B;
+  --lc-surface-subtle: #1F1F24;
+  --lc-border: #2B2B33;
+  --lc-ink: #F5F3EE;
+  --lc-ink-muted: #A6A29A;
+  --lc-accent: #E5AE52;
+  --lc-accent-solid: #D99B38;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth theme transitions */
+body,
+header,
+main,
+section,
+aside,
+footer,
+nav,
+article,
+table,
+th,
+td,
+input,
+select,
+textarea,
+button {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark mode optical legibility compensation */
+.dark body {
+  letter-spacing: 0.005em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #141416 !important;
+  }
+  body.printing-board-brief * {
+    visibility: hidden !important;
+  }
+  body.printing-board-brief #board-brief-printable,
+  body.printing-board-brief #board-brief-printable * {
+    visibility: visible !important;
+  }
+  body.printing-board-brief #board-brief-printable {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0.35in !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #141416 !important;
+    box-shadow: none !important;
+    z-index: 9999 !important;
+  }
+}
+
