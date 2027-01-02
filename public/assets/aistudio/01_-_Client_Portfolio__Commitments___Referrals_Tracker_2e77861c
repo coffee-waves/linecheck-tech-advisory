@@ -1,0 +1,21 @@
+"LINECHECK TECH ADVISORY — PORTFOLIO, COMMITMENTS & REFERRAL DASHBOARD",,,,
+Auto-calculated from 'Portfolio & Case Studies' and 'Referrals & Warm Intros' (Sample rows automatically excluded from live KPIs),,,,
+  PORTFOLIO & CASE STUDY HEALTH (EXCLUDES SAMPLE ROWS),,,,
+LIVE CLIENT COMMITMENTS,,PUBLISHED ON WEB PORTFOLIO,,SIGNED WRITTEN RELEASES
+0,,0,,0
+,,,,
+NAMED PUBLIC CASE STUDIES,,ANONYMIZED CASE STUDIES,,FOUNDING PARTNER SLOTS LEFT (OF 3)
+0,,0,,3
+,,,,
+  PASTOR-TO-PASTOR REFERRAL ENGINE (EXCLUDES SAMPLE ROWS),,,,
+LIVE WARM REFERRALS LOGGED,,ACTIVE REFERRAL PIPELINE,,REFERRALS WON
+0,,0,,0
+,,,,
+REFERRAL CONVERSION RATE,,WON REVENUE FROM REFERRALS,,ELIGIBLE $250 CREDITS OWED
+0.0%,,$0,,$0
+,,,,
+  WEEKLY WORKFLOW: HOW TO KEEP YOUR WORKING PORTFOLIO SYNCED,,,,
+1. On New Commitment:,Log the church in 'Portfolio & Case Studies' with Sample? = No and Display Permission = Anonymized Only until a release is signed.,,,
+2. On Engagement Wrap-Up:,"Fill out '02 - [TEMPLATE] Church Case Study & Outcomes Worksheet' and send '03 - Client Case Study, Logo & Testimonial Release Form'.",,,
+3. Publish to Web Portfolio:,Open portfolio.html -> click Founder Manage Mode -> Add/Edit Client -> Export portfolio.json -> commit to data/portfolio.json.,,,
+4. On Warm Referral:,"Log immediately in 'Referrals & Warm Intros', schedule the complimentary 60-Min Triage call, and track the $250 thank-you credit once converted.",,,

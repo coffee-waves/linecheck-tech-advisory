@@ -1,0 +1,127 @@
+﻿[Church Name] — Case Study & Outcomes Worksheet
+LineCheck Tech Advisory, LLC | Founder: Josh Felts | Dickson & Greater Nashville, TN
+
+
+PRIVACY RULE: Never publish a church's real name, city, logo, or leader quote publicly until 03 - Client Case Study, Logo & Testimonial Release Form is signed and archived in 02 - Signed Contracts & SOW Archive. Until signed, use the Anonymized Public Label below.
+
+
+________________
+
+
+1. Engagement Metadata & Privacy Controls
+Field
+	Value
+	Portfolio ID
+	LC-001
+	Actual Church Name
+	[Church Name]
+	Anonymized Public Label
+	[e.g., Dickson County Community Church]
+	County / City, State
+	[e.g., Dickson County, TN]
+	Weekly Attendance / Campuses
+	[e.g., ~350 Weekly Attendance · 1 Campus]
+	Service Tier
+	[14-Day Tech Soundcheck / Advisory & Governance Retainer / Capital & Migration TPM]
+	Engagement Status
+	[Committed / Onboarding / Active Retainer / Completed]
+	Timeframe
+	[e.g., Q1 2027]
+	Referral Source (Internal Only)
+	[e.g., Referred by Pastor ___ at ___]
+	Written Release Signed?
+	[ ] Yes (Archived)   [ ] No — Keep Anonymized
+	Approved Display Level
+	[ ] Anonymized Only   [ ] Named + City   [ ] Named + Logo + Quote   [ ] Private Reference Calls Only
+	
+
+________________
+
+
+2. Outcome-Focused Headline (1 Sentence)
+Formula: [Pain Point Eliminated] + [Quantified Result or Timeline] Example: "Eliminated Sunday Kids Check-In Wi-Fi Drops & Cut $3,840/yr in Redundant Software"
+
+
+Draft Headline:
+
+
+* [Write headline here]
+
+
+________________
+
+
+3. Before State: Ministry Context & Challenge (2–3 Sentences)
+Describe what leadership, staff, or Sunday volunteers were dealing with before LineCheck arrived. Keep it respectful and empathetic—never embarrass prior staff or volunteers.
+
+
+* Sunday Reliability Risk: [e.g., Check-in printers/iPads dropping mid-rush, livestream buffer drops]
+* Stewardship / Cost Risk: [e.g., Unaudited SaaS overlap, confusing $40K+ A/V integrator bids]
+* Governance / Security Risk: [e.g., Shared admin passwords, no offboarding checklist, no elder visibility]
+
+
+________________
+
+
+4. What LineCheck Delivered (3–5 Concrete Actions)
+Summarize the repeatable, vendor-neutral work completed—never include sensitive IPs, VLAN IDs, passwords, or specific unpatched vulnerabilities.
+
+
+1. [Deliverable 1 — e.g., Completed 50-Point LineCheck Soundcheck and segmented Guest/Kids/A/V networks]
+2. [Deliverable 2 — e.g., Audited 14 SaaS renewals and consolidated 3 overlapping tools]
+3. [Deliverable 3 — e.g., Established weekly Friday LineCheck Pre-Flight and 1Password volunteer vault]
+4. [Deliverable 4 — e.g., Presented 1-page 90-day priority roadmap to Executive Pastor and Elder Board]
+
+
+________________
+
+
+5. Three Quantified Outcome Metrics (For Portfolio Cards & Board Decks)
+Metric Slot
+	Big Number / Value
+	Short Label (2–4 words)
+	Verification Source
+	Outcome #1
+	[e.g., 99.9%]
+	[Sunday Check-In Uptime]
+	[Friday LineCheck logs]
+	Outcome #2
+	[e.g., $3,840]
+	[Annual SaaS Savings]
+	[SaaS Register before/after]
+	Outcome #3
+	[e.g., 14 Days]
+	[Audit to Board Roadmap]
+	[SOW completion date]
+	
+
+Platforms & Tech Stack Covered: [e.g., Planning Center, UniFi Network, ProPresenter, Google Workspace, 1Password]
+
+
+________________
+
+
+6. Two-Minute Pastor Quote Prompts (Email or End-of-Sync)
+Send these 3 light questions when wrapping a Soundcheck or 90-day Retainer review (takes a pastor under 2 minutes):
+
+
+1. "What was the biggest Sunday morning or tech headache you were carrying before we started?"
+2. "What feels noticeably calmer or clearer for your staff, volunteers, or elders today?"
+3. "If another Middle Tennessee pastor asked whether LineCheck was worth the investment, what would you tell them?"
+
+
+Approved Quote (Exact Wording):
+
+
+"[Paste leader-approved quote here]" — [Approved Attribution, e.g., Executive Pastor · Dickson County, TN]
+
+
+________________
+
+
+7. 60-Second Publish Checklist (Sync to Live Portfolio)
+* Update the church's row in 01 - Client Portfolio, Commitments & Referrals Tracker.
+* Confirm 03 - Client Case Study, Logo & Testimonial Release Form is signed if publishing the church's name or quote.
+* Open portfolio.html -> click Founder Manage Mode -> + Add Client / Commitment -> enter fields above.
+* Click Export portfolio.json and replace data/portfolio.json in GitHub (coffee-waves/linecheck-tech-advisory) to publish live.
+* Mark Added to portfolio.html? = Yes in the tracker sheet.

@@ -1,0 +1,809 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isSystemAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'joshua1and9@gmail.com' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'founder')
+      );
+    }
+
+    function isFounder() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'joshua1and9@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isBoundedMapList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+    }
+
+    function isValidServiceTier(val) {
+      return val in [
+        '14-Day Tech Soundcheck',
+        'Advisory & Governance Retainer',
+        'Capital & Migration TPM'
+      ];
+    }
+
+    function isValidChecklistCategory(val) {
+      return val in [
+        'Sunday Readiness',
+        'Security & Governance',
+        'Client Onboarding',
+        'Capital / UAT',
+        'Custom'
+      ];
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Pillar 2 — Anti-Update-Gap)
+    // =========================================================================
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isNonEmptyString(data.email, 160) &&
+        data.role in ['founder', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSeedStatus(data) {
+      return data.keys().hasAll(['seeded', 'seededByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['seeded', 'seededByUid', 'createdAt', 'updatedAt']) &&
+        data.seeded is bool &&
+        isNonEmptyString(data.seededByUid, 128) &&
+        data.seededByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChecklist(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'category', 'cadence', 'campusTag',
+          'notes', 'updatedAtLabel', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'cadence', 'campusTag',
+          'notes', 'updatedAtLabel', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isNonEmptyString(data.title, 140) &&
+        isValidChecklistCategory(data.category) &&
+        isBoundedString(data.cadence, 80) &&
+        isBoundedString(data.campusTag, 80) &&
+        isBoundedString(data.notes, 600) &&
+        isBoundedString(data.updatedAtLabel, 32) &&
+        isBoundedMapList(data.items, 50) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicPortfolioStudy(data) {
+      return data.keys().hasAll([
+          'portfolioId', 'displayLabel', 'countyCityState', 'attendanceCampuses',
+          'serviceTier', 'timeframe', 'publishedOnWeb', 'isSample', 'headline',
+          'beforeSundayRisk', 'beforeStewardshipRisk', 'beforeGovernanceRisk',
+          'deliverables', 'metrics', 'platformsCovered', 'approvedQuote',
+          'approvedAttribution', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'portfolioId', 'displayLabel', 'countyCityState', 'attendanceCampuses',
+          'serviceTier', 'timeframe', 'publishedOnWeb', 'isSample', 'headline',
+          'beforeSundayRisk', 'beforeStewardshipRisk', 'beforeGovernanceRisk',
+          'deliverables', 'metrics', 'platformsCovered', 'approvedQuote',
+          'approvedAttribution', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.portfolioId, 40) &&
+        isNonEmptyString(data.displayLabel, 160) &&
+        isBoundedString(data.countyCityState, 100) &&
+        isBoundedString(data.attendanceCampuses, 120) &&
+        isValidServiceTier(data.serviceTier) &&
+        isBoundedString(data.timeframe, 60) &&
+        data.publishedOnWeb is bool &&
+        data.isSample is bool &&
+        isNonEmptyString(data.headline, 240) &&
+        isBoundedString(data.beforeSundayRisk, 500) &&
+        isBoundedString(data.beforeStewardshipRisk, 500) &&
+        isBoundedString(data.beforeGovernanceRisk, 500) &&
+        isBoundedStringList(data.deliverables, 10) &&
+        isBoundedMapList(data.metrics, 3) &&
+        isBoundedStringList(data.platformsCovered, 15) &&
+        isBoundedString(data.approvedQuote, 600) &&
+        isBoundedString(data.approvedAttribution, 140) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioRecord(data) {
+      return data.keys().hasAll([
+          'portfolioId', 'actualChurchName', 'anonymizedLabel', 'countyCityState',
+          'attendanceCampuses', 'serviceTier', 'engagementStatus', 'timeframe',
+          'referralSource', 'releaseSigned', 'displayPermission', 'publishedOnWeb',
+          'isSample', 'headline', 'beforeSundayRisk', 'beforeStewardshipRisk',
+          'beforeGovernanceRisk', 'deliverables', 'metrics', 'platformsCovered',
+          'approvedQuote', 'approvedAttribution', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'portfolioId', 'actualChurchName', 'anonymizedLabel', 'countyCityState',
+          'attendanceCampuses', 'serviceTier', 'engagementStatus', 'timeframe',
+          'referralSource', 'releaseSigned', 'displayPermission', 'publishedOnWeb',
+          'isSample', 'headline', 'beforeSundayRisk', 'beforeStewardshipRisk',
+          'beforeGovernanceRisk', 'deliverables', 'metrics', 'platformsCovered',
+          'approvedQuote', 'approvedAttribution', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.portfolioId, 40) &&
+        isBoundedString(data.actualChurchName, 160) &&
+        isNonEmptyString(data.anonymizedLabel, 160) &&
+        isBoundedString(data.countyCityState, 100) &&
+        isBoundedString(data.attendanceCampuses, 120) &&
+        isValidServiceTier(data.serviceTier) &&
+        data.engagementStatus in ['Committed', 'Onboarding', 'Active Retainer', 'Completed'] &&
+        isBoundedString(data.timeframe, 60) &&
+        isBoundedString(data.referralSource, 160) &&
+        data.releaseSigned is bool &&
+        data.displayPermission in [
+          'Anonymized Only',
+          'Named + City',
+          'Named + Logo + Quote',
+          'Private Reference Calls Only'
+        ] &&
+        data.publishedOnWeb is bool &&
+        data.isSample is bool &&
+        isNonEmptyString(data.headline, 240) &&
+        isBoundedString(data.beforeSundayRisk, 500) &&
+        isBoundedString(data.beforeStewardshipRisk, 500) &&
+        isBoundedString(data.beforeGovernanceRisk, 500) &&
+        isBoundedStringList(data.deliverables, 10) &&
+        isBoundedMapList(data.metrics, 3) &&
+        isBoundedStringList(data.platformsCovered, 15) &&
+        isBoundedString(data.approvedQuote, 600) &&
+        isBoundedString(data.approvedAttribution, 140) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClientEngagement(data) {
+      return data.keys().hasAll([
+          'clientId', 'churchName', 'cityState', 'weeklyAttendance', 'status',
+          'serviceTier', 'sowId', 'monthlyMrr', 'signedSowValue', 'totalCollected',
+          'unpaidAr', 'openFollowUps', 'health', 'primarySponsor', 'termSummary',
+          'nextAction', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'churchName', 'cityState', 'weeklyAttendance', 'status',
+          'serviceTier', 'sowId', 'monthlyMrr', 'signedSowValue', 'totalCollected',
+          'unpaidAr', 'openFollowUps', 'health', 'primarySponsor', 'termSummary',
+          'nextAction', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isNonEmptyString(data.churchName, 160) &&
+        isBoundedString(data.cityState, 100) &&
+        isBoundedString(data.weeklyAttendance, 80) &&
+        data.status in [
+          'Onboarding',
+          'Active Soundcheck',
+          'Active Retainer',
+          'Active TPM Project',
+          'Completed'
+        ] &&
+        isValidServiceTier(data.serviceTier) &&
+        isBoundedString(data.sowId, 40) &&
+        data.monthlyMrr is number && data.monthlyMrr >= 0 &&
+        data.signedSowValue is number && data.signedSowValue >= 0 &&
+        data.totalCollected is number && data.totalCollected >= 0 &&
+        data.unpaidAr is number && data.unpaidAr >= 0 &&
+        data.openFollowUps is number && data.openFollowUps >= 0 &&
+        data.health in ['Green', 'Yellow', 'Red'] &&
+        isBoundedString(data.primarySponsor, 140) &&
+        isBoundedString(data.termSummary, 200) &&
+        isBoundedString(data.nextAction, 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChurchProfile(data) {
+      return data.keys().hasAll([
+          'clientId', 'churchName', 'legalEntityName', 'einLastFour', 'campusAddress',
+          'weeklyAttendance', 'serviceTimes', 'highAttendanceDates', 'primaryDomain',
+          'emailPlatform', 'dnsProvider', 'primaryIsp', 'secondaryFailover',
+          'failoverLastTested', 'coreFirewall', 'closetLocation', 'upsBackup',
+          'chmsApp', 'checkinStations', 'spareKitLocation', 'productionRig',
+          'mfaEnforced', 'spfStatus', 'dkimStatus', 'dmarcPolicy', 'backupTarget',
+          'lastRestoreTest', 'lastUpdated', 'contacts', 'vlans', 'decisions',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'churchName', 'legalEntityName', 'einLastFour', 'campusAddress',
+          'weeklyAttendance', 'serviceTimes', 'highAttendanceDates', 'primaryDomain',
+          'emailPlatform', 'dnsProvider', 'primaryIsp', 'secondaryFailover',
+          'failoverLastTested', 'coreFirewall', 'closetLocation', 'upsBackup',
+          'chmsApp', 'checkinStations', 'spareKitLocation', 'productionRig',
+          'mfaEnforced', 'spfStatus', 'dkimStatus', 'dmarcPolicy', 'backupTarget',
+          'lastRestoreTest', 'lastUpdated', 'contacts', 'vlans', 'decisions',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isNonEmptyString(data.churchName, 160) &&
+        isBoundedString(data.legalEntityName, 180) &&
+        isBoundedString(data.einLastFour, 24) &&
+        isBoundedString(data.campusAddress, 200) &&
+        isBoundedString(data.weeklyAttendance, 100) &&
+        isBoundedString(data.serviceTimes, 200) &&
+        isBoundedString(data.highAttendanceDates, 200) &&
+        isBoundedString(data.primaryDomain, 120) &&
+        isBoundedString(data.emailPlatform, 120) &&
+        isBoundedString(data.dnsProvider, 140) &&
+        isBoundedString(data.primaryIsp, 200) &&
+        isBoundedString(data.secondaryFailover, 200) &&
+        isBoundedString(data.failoverLastTested, 40) &&
+        isBoundedString(data.coreFirewall, 200) &&
+        isBoundedString(data.closetLocation, 160) &&
+        isBoundedString(data.upsBackup, 160) &&
+        isBoundedString(data.chmsApp, 140) &&
+        isBoundedString(data.checkinStations, 200) &&
+        isBoundedString(data.spareKitLocation, 200) &&
+        isBoundedString(data.productionRig, 300) &&
+        data.mfaEnforced in ['Yes', 'In Progress', 'No'] &&
+        isBoundedString(data.spfStatus, 40) &&
+        isBoundedString(data.dkimStatus, 40) &&
+        isBoundedString(data.dmarcPolicy, 80) &&
+        isBoundedString(data.backupTarget, 200) &&
+        isBoundedString(data.lastRestoreTest, 40) &&
+        isBoundedString(data.lastUpdated, 32) &&
+        isBoundedMapList(data.contacts, 30) &&
+        isBoundedMapList(data.vlans, 20) &&
+        isBoundedMapList(data.decisions, 50) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSaasEntry(data) {
+      return data.keys().hasAll([
+          'clientId', 'platform', 'category', 'legalOwner', 'adminCustodians',
+          'mfaEnforced', 'nonprofitGrant', 'seatsPlan', 'monthlyCost',
+          'renewalCycle', 'integrations', 'vaultRef', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'platform', 'category', 'legalOwner', 'adminCustodians',
+          'mfaEnforced', 'nonprofitGrant', 'seatsPlan', 'monthlyCost',
+          'renewalCycle', 'integrations', 'vaultRef', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isNonEmptyString(data.platform, 160) &&
+        isBoundedString(data.category, 80) &&
+        isBoundedString(data.legalOwner, 160) &&
+        isBoundedString(data.adminCustodians, 120) &&
+        data.mfaEnforced in ['Yes', 'No', 'N/A'] &&
+        isBoundedString(data.nonprofitGrant, 80) &&
+        isBoundedString(data.seatsPlan, 80) &&
+        data.monthlyCost is number && data.monthlyCost >= 0 &&
+        isBoundedString(data.renewalCycle, 40) &&
+        isBoundedString(data.integrations, 200) &&
+        isBoundedString(data.vaultRef, 160) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProjectMilestone(data) {
+      return data.keys().hasAll([
+          'clientId', 'phase', 'deliverable', 'owner', 'targetDate',
+          'status', 'signOffDate', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'phase', 'deliverable', 'owner', 'targetDate',
+          'status', 'signOffDate', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isNonEmptyString(data.phase, 100) &&
+        isBoundedString(data.deliverable, 240) &&
+        isBoundedString(data.owner, 100) &&
+        isBoundedString(data.targetDate, 32) &&
+        data.status in ['Done', 'Open', 'Planned'] &&
+        isBoundedString(data.signOffDate, 32) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMonthlySyncNote(data) {
+      return data.keys().hasAll([
+          'clientId', 'date', 'attendees', 'sundayHealthRecap', 'roadmapUpdates',
+          'upcomingLookahead', 'actionItems', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'date', 'attendees', 'sundayHealthRecap', 'roadmapUpdates',
+          'upcomingLookahead', 'actionItems', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isBoundedString(data.date, 32) &&
+        isBoundedString(data.attendees, 200) &&
+        isBoundedString(data.sundayHealthRecap, 500) &&
+        isBoundedStringList(data.roadmapUpdates, 15) &&
+        isBoundedString(data.upcomingLookahead, 300) &&
+        isBoundedStringList(data.actionItems, 20) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFridayException(data) {
+      return data.keys().hasAll([
+          'clientId', 'date', 'systemChannel', 'issueObserved',
+          'resolution', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientId', 'date', 'systemChannel', 'issueObserved',
+          'resolution', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.clientId) &&
+        data.clientId.size() <= 32 &&
+        isBoundedString(data.date, 32) &&
+        isNonEmptyString(data.systemChannel, 140) &&
+        isNonEmptyString(data.issueObserved, 400) &&
+        isBoundedString(data.resolution, 400) &&
+        data.status in ['Resolved', 'Monitoring', 'Open'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReferralRecord(data) {
+      return data.keys().hasAll([
+          'dateLogged', 'referringPastor', 'referringChurch', 'referredChurch',
+          'referredLeader', 'stage', 'wonRevenue', 'creditEligible',
+          'creditPaid', 'isSample', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'dateLogged', 'referringPastor', 'referringChurch', 'referredChurch',
+          'referredLeader', 'stage', 'wonRevenue', 'creditEligible',
+          'creditPaid', 'isSample', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.dateLogged, 32) &&
+        isNonEmptyString(data.referringPastor, 120) &&
+        isBoundedString(data.referringChurch, 160) &&
+        isNonEmptyString(data.referredChurch, 160) &&
+        isBoundedString(data.referredLeader, 140) &&
+        data.stage in [
+          'Warm Intro',
+          '60-Min Triage Scheduled',
+          'Proposal Sent',
+          'Won',
+          'Not Now'
+        ] &&
+        data.wonRevenue is number && data.wonRevenue >= 0 &&
+        data.creditEligible is bool &&
+        data.creditPaid is bool &&
+        data.isSample is bool &&
+        isBoundedString(data.notes, 400) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTriageInquiry(data) {
+      return data.keys().hasAll([
+          'submittedAtLabel', 'churchName', 'leaderName', 'role', 'email',
+          'weeklyAttendance', 'interest', 'referredBy', 'primaryPainPoint', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'submittedAtLabel', 'churchName', 'leaderName', 'role', 'email',
+          'weeklyAttendance', 'interest', 'referredBy', 'primaryPainPoint', 'createdAt'
+        ]) &&
+        isBoundedString(data.submittedAtLabel, 32) &&
+        isNonEmptyString(data.churchName, 160) &&
+        isNonEmptyString(data.leaderName, 120) &&
+        isBoundedString(data.role, 100) &&
+        isNonEmptyString(data.email, 160) &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isBoundedString(data.weeklyAttendance, 60) &&
+        isValidServiceTier(data.interest) &&
+        isBoundedString(data.referredBy, 140) &&
+        isBoundedString(data.primaryPainPoint, 1000) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReleaseAuthorization(data) {
+      return data.keys().hasAll([
+          'submittedAtLabel', 'churchName', 'cityCountyState', 'leaderNameTitle',
+          'engagementType', 'optionAAnonymized', 'optionBNamedCity', 'optionCLogoDisplay',
+          'optionDApprovedQuote', 'optionEPrivateRefCalls', 'approvedQuoteText',
+          'approvedAttribution', 'signatureName', 'authorizationDate', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'submittedAtLabel', 'churchName', 'cityCountyState', 'leaderNameTitle',
+          'engagementType', 'optionAAnonymized', 'optionBNamedCity', 'optionCLogoDisplay',
+          'optionDApprovedQuote', 'optionEPrivateRefCalls', 'approvedQuoteText',
+          'approvedAttribution', 'signatureName', 'authorizationDate', 'createdAt'
+        ]) &&
+        isBoundedString(data.submittedAtLabel, 40) &&
+        isNonEmptyString(data.churchName, 160) &&
+        isNonEmptyString(data.cityCountyState, 120) &&
+        isNonEmptyString(data.leaderNameTitle, 140) &&
+        isValidServiceTier(data.engagementType) &&
+        data.optionAAnonymized is bool &&
+        data.optionBNamedCity is bool &&
+        data.optionCLogoDisplay is bool &&
+        data.optionDApprovedQuote is bool &&
+        data.optionEPrivateRefCalls is bool &&
+        isBoundedString(data.approvedQuoteText, 800) &&
+        isBoundedString(data.approvedAttribution, 160) &&
+        isNonEmptyString(data.signatureName, 140) &&
+        isNonEmptyString(data.authorizationDate, 32) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWorkspaceFile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientTag', 'driveFileId', 'name', 'mimeType',
+          'webViewLink', 'source', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'clientTag', 'driveFileId', 'name', 'mimeType',
+          'webViewLink', 'source', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isNonEmptyString(data.clientTag, 120) &&
+        isNonEmptyString(data.driveFileId, 200) &&
+        isNonEmptyString(data.name, 260) &&
+        isNonEmptyString(data.mimeType, 180) &&
+        isBoundedString(data.webViewLink, 1000) &&
+        data.source in ['picker', 'drive', 'sheets', 'docs'] &&
+        isBoundedString(data.notes, 600) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceEmailLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clientTag', 'recipientEmail', 'subject',
+          'gmailMessageId', 'gmailThreadId', 'sentAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'clientTag', 'recipientEmail', 'subject',
+          'gmailMessageId', 'gmailThreadId', 'sentAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == request.auth.uid &&
+        isNonEmptyString(data.clientTag, 120) &&
+        isNonEmptyString(data.recipientEmail, 254) &&
+        data.recipientEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isNonEmptyString(data.subject, 300) &&
+        isBoundedString(data.gmailMessageId, 160) &&
+        isBoundedString(data.gmailThreadId, 160) &&
+        data.sentAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && ((isVerifiedUser() && request.auth.uid == uid) || isSystemAdmin());
+      allow list: if isSystemAdmin();
+      allow create: if isValidId(uid) && isValidAdminRecord(incoming()) && isSystemAdmin() &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isValidAdminRecord(incoming()) && isSystemAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isValidId(uid) && isSystemAdmin();
+    }
+
+    match /meta/{docId} {
+      allow get: if isValidId(docId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(docId) && isValidSeedStatus(incoming()) && isSystemAdmin() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && isValidSeedStatus(incoming()) && isSystemAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'seededByUid', 'updatedAt']);
+      allow delete: if isValidId(docId) && isSystemAdmin();
+    }
+
+    match /checklists/{checklistId} {
+      allow get: if isVerifiedUser() && isValidId(checklistId) &&
+        existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(checklistId) &&
+        isValidChecklist(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(checklistId) &&
+        isValidChecklist(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'cadence', 'campusTag', 'notes',
+          'updatedAtLabel', 'items', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(checklistId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /publicPortfolio/{studyId} {
+      allow get: if isValidId(studyId) && (existing().publishedOnWeb == true || isFounder());
+      allow list: if resource.data.publishedOnWeb == true || isFounder();
+      allow create: if isValidId(studyId) && isValidPublicPortfolioStudy(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(studyId) && isValidPublicPortfolioStudy(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'portfolioId', 'displayLabel', 'countyCityState', 'attendanceCampuses',
+          'serviceTier', 'timeframe', 'publishedOnWeb', 'isSample', 'headline',
+          'beforeSundayRisk', 'beforeStewardshipRisk', 'beforeGovernanceRisk',
+          'deliverables', 'metrics', 'platformsCovered', 'approvedQuote',
+          'approvedAttribution', 'updatedAt'
+        ]);
+      allow delete: if isValidId(studyId) && isSystemAdmin();
+    }
+
+    match /portfolioRecords/{studyId} {
+      allow get: if isValidId(studyId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(studyId) && isValidPortfolioRecord(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(studyId) && isValidPortfolioRecord(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'portfolioId', 'actualChurchName', 'anonymizedLabel', 'countyCityState',
+          'attendanceCampuses', 'serviceTier', 'engagementStatus', 'timeframe',
+          'referralSource', 'releaseSigned', 'displayPermission', 'publishedOnWeb',
+          'isSample', 'headline', 'beforeSundayRisk', 'beforeStewardshipRisk',
+          'beforeGovernanceRisk', 'deliverables', 'metrics', 'platformsCovered',
+          'approvedQuote', 'approvedAttribution', 'updatedAt'
+        ]);
+      allow delete: if isValidId(studyId) && isSystemAdmin();
+    }
+
+    match /clients/{clientDocId} {
+      allow get: if isValidId(clientDocId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(clientDocId) && isValidClientEngagement(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(clientDocId) && isValidClientEngagement(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'churchName', 'cityState', 'weeklyAttendance', 'status', 'serviceTier',
+          'sowId', 'monthlyMrr', 'signedSowValue', 'totalCollected', 'unpaidAr',
+          'openFollowUps', 'health', 'primarySponsor', 'termSummary', 'nextAction',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(clientDocId) && isSystemAdmin();
+    }
+
+    match /churchProfiles/{clientId} {
+      allow get: if isValidId(clientId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(clientId) && isValidChurchProfile(incoming()) &&
+        incoming().clientId == clientId &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(clientId) && isValidChurchProfile(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'churchName', 'legalEntityName', 'einLastFour', 'campusAddress',
+          'weeklyAttendance', 'serviceTimes', 'highAttendanceDates', 'primaryDomain',
+          'emailPlatform', 'dnsProvider', 'primaryIsp', 'secondaryFailover',
+          'failoverLastTested', 'coreFirewall', 'closetLocation', 'upsBackup',
+          'chmsApp', 'checkinStations', 'spareKitLocation', 'productionRig',
+          'mfaEnforced', 'spfStatus', 'dkimStatus', 'dmarcPolicy', 'backupTarget',
+          'lastRestoreTest', 'lastUpdated', 'contacts', 'vlans', 'decisions',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(clientId) && isFounder();
+    }
+
+    match /saasEntries/{saasId} {
+      allow get: if isValidId(saasId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(saasId) && isValidSaasEntry(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(saasId) && isValidSaasEntry(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'platform', 'category', 'legalOwner', 'adminCustodians', 'mfaEnforced',
+          'nonprofitGrant', 'seatsPlan', 'monthlyCost', 'renewalCycle',
+          'integrations', 'vaultRef', 'updatedAt'
+        ]);
+      allow delete: if isValidId(saasId) && isFounder();
+    }
+
+    match /milestones/{milestoneId} {
+      allow get: if isValidId(milestoneId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(milestoneId) && isValidProjectMilestone(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(milestoneId) && isValidProjectMilestone(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'phase', 'deliverable', 'owner', 'targetDate', 'status',
+          'signOffDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(milestoneId) && isFounder();
+    }
+
+    match /syncNotes/{noteId} {
+      allow get: if isValidId(noteId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(noteId) && isValidMonthlySyncNote(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(noteId) && isValidMonthlySyncNote(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'attendees', 'sundayHealthRecap', 'roadmapUpdates',
+          'upcomingLookahead', 'actionItems', 'updatedAt'
+        ]);
+      allow delete: if isValidId(noteId) && isFounder();
+    }
+
+    match /fridayExceptions/{exceptionId} {
+      allow get: if isValidId(exceptionId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(exceptionId) && isValidFridayException(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(exceptionId) && isValidFridayException(incoming()) &&
+        isFounder() &&
+        incoming().clientId == existing().clientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'systemChannel', 'issueObserved', 'resolution', 'status', 'updatedAt'
+        ]);
+      allow delete: if isValidId(exceptionId) && isFounder();
+    }
+
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(referralId) && isValidReferralRecord(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(referralId) && isValidReferralRecord(incoming()) &&
+        isFounder() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dateLogged', 'referringPastor', 'referringChurch', 'referredChurch',
+          'referredLeader', 'stage', 'wonRevenue', 'creditEligible',
+          'creditPaid', 'isSample', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(referralId) && isFounder();
+    }
+
+    match /triageInquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(inquiryId) && isValidTriageInquiry(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(inquiryId) && isFounder();
+    }
+
+    match /releaseAuthorizations/{releaseId} {
+      allow get: if isValidId(releaseId) && isFounder();
+      allow list: if isFounder();
+      allow create: if isValidId(releaseId) && isValidReleaseAuthorization(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(releaseId) && isSystemAdmin();
+    }
+
+    match /workspaceFiles/{fileDocId} {
+      allow get: if isVerifiedUser() && isValidId(fileDocId) &&
+        existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(fileDocId) &&
+        isValidWorkspaceFile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(fileDocId) &&
+        isValidWorkspaceFile(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().driveFileId == existing().driveFileId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientTag', 'name', 'mimeType', 'webViewLink', 'source', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(fileDocId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /workspaceEmailLogs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) &&
+        existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(logId) &&
+        isValidWorkspaceEmailLog(incoming()) &&
+        incoming().sentAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

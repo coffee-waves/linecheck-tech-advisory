@@ -1,13 +1,20 @@
-# LineCheck Tech Advisory, LLC — Website
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-**Enterprise IT Governance & Technical Project Management for Churches and Ministries**  
-Founded by Josh Felts · Dickson & Greater Nashville, Tennessee
+# Run and deploy your AI Studio app
 
-## Live Preview
-- **Main Website:** https://coffee-waves.github.io/linecheck-tech-advisory/
-- **Interactive Client Portal Demo:** https://coffee-waves.github.io/linecheck-tech-advisory/portal.html
-- **1-Page Printable Executive Overview:** https://coffee-waves.github.io/linecheck-tech-advisory/one-pager.html
-- **Brand Identity, Color Schemes & Merch Guide:** https://coffee-waves.github.io/linecheck-tech-advisory/brand-kit.html
+This contains everything you need to run your app locally.
 
-## Deploy to Netlify (Custom Domain + Forms)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/coffee-waves/linecheck-tech-advisory)
+View your app in AI Studio: https://ai.studio/apps/847145a5-a366-4c9d-a8d0-1455d256d8a2
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

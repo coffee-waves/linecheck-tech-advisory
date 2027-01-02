@@ -1,0 +1,16 @@
+LINECHECK TECH ADVISORY — CLIENT OPERATIONS DASHBOARD,,,,,
+"Live portfolio rollup across all clients, active SOWs, monthly recurring revenue, invoices, and open follow-ups.",,,,,
+,,,,,
+ACTIVE CLIENTS,,ACTIVE MRR ($),TOTAL COLLECTED ($),UNPAID AR ($),OPEN FOLLOW-UPS
+2,,"$1,400","$2,150",$750,3
+,,,,,
+CLIENT PORTFOLIO BY ENGAGEMENT STATUS,,,,,
+Status,Client Count,Monthly Recurring ($),Action Focus,,
+Onboarding,0,$0,"Clone '00 - [TEMPLATE] New Client Church Folder', collect invoices & read-only access.",,
+Active Soundcheck,1,$0,"Complete 50-Point Audit, campus walkthrough & Day 14 Executive Readout.",,
+Active Retainer,1,"$1,400","Run weekly Friday LineCheck, Monthly 30-min Sync & Quarterly Board Brief.",,
+Active TPM Project,0,$0,"Track vendor milestones, 3-bid approvals & Sunday dress-rehearsal UAT.",,
+Completed,0,$0,Check in quarterly before church budget season (Aug–Oct) & request peer referrals.,,
+,,,,,
+CONTRACTS & SOW SUMMARY,,,,,
+Total Signed SOW Value,"$9,900",SOWs At Risk (Yellow/Red),0,Review SOWs & Timelines tab weekly every Monday,
