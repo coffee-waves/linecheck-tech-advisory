@@ -157,8 +157,8 @@ export function ChecklistsDashboard({
   const handleAddItem = (e: FormEvent) => {
     e.preventDefault();
     if (!activeChecklist || !newItemLabel.trim()) return;
-    if (activeChecklist.items.length >= 50) {
-      setActionError('Each checklist can hold up to 50 verification steps.');
+    if (activeChecklist.items.length >= 20) {
+      setActionError('Each checklist can hold up to 20 verification steps.');
       return;
     }
     const nextItem: ChecklistItem = {
@@ -254,7 +254,7 @@ export function ChecklistsDashboard({
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-      .slice(0, 50)
+      .slice(0, 20)
       .map((label, idx) => ({
         id: `new-${Date.now()}-${idx}`,
         label,

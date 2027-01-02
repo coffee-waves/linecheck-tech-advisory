@@ -2,6 +2,7 @@ import {
   ChatServiceError,
   streamLineCheckReply,
 } from '../../src/lib/linecheckAssistant.ts';
+import { isAllowedRequestOrigin } from '../../src/lib/microsoftOAuth.ts';
 
 const CHAT_RATE_WINDOW_MS = 5 * 60 * 1000;
 const CHAT_RATE_MAX_REQUESTS = 20;
@@ -34,7 +35,21 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed.' }), {
       status: 405,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  const reqUrl = new URL(req.url);
+  if (!isAllowedRequestOrigin(req.headers.get('origin'), reqUrl.origin)) {
+    return new Response(JSON.stringify({ error: 'Invalid request origin.' }), {
+      status: 403,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+      },
     });
   }
 
@@ -48,7 +63,13 @@ export default async function handler(req: Request): Promise<Response> {
       JSON.stringify({
         error: 'Too many questions sent in a short time. Please wait a few minutes and try again.',
       }),
-      { status: 429, headers: { 'Content-Type': 'application/json' } }
+      {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      }
     );
   }
 
@@ -58,7 +79,10 @@ export default async function handler(req: Request): Promise<Response> {
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON request body.' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+      },
     });
   }
 
@@ -69,7 +93,10 @@ export default async function handler(req: Request): Promise<Response> {
   if (!message) {
     return new Response(JSON.stringify({ error: 'Please enter a question before sending.' }), {
       status: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Content-Type-Options': 'nosniff',
+      },
     });
   }
 
@@ -125,6 +152,7 @@ export default async function handler(req: Request): Promise<Response> {
     headers: {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }

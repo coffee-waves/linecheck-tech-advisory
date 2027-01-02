@@ -75,12 +75,17 @@ function sanitizeMetrics(metrics: [OutcomeMetric, OutcomeMetric, OutcomeMetric])
 }
 
 function buildPublicProjection(study: PortfolioCaseStudy) {
+  const safePermission: DisplayPermission = study.releaseSigned
+    ? study.displayPermission
+    : 'Anonymized Only';
   const canShowRealName =
     study.releaseSigned &&
-    (study.displayPermission === 'Named + City' ||
-      study.displayPermission === 'Named + Logo + Quote');
+    (safePermission === 'Named + City' ||
+      safePermission === 'Named + Logo + Quote');
   const canShowQuote =
-    study.releaseSigned && study.displayPermission === 'Named + Logo + Quote';
+    study.releaseSigned && safePermission === 'Named + Logo + Quote';
+  const effectivePublished =
+    safePermission === 'Private Reference Calls Only' ? false : Boolean(study.publishedOnWeb);
 
   const displayLabel = canShowRealName
     ? clip(study.actualChurchName || study.anonymizedLabel, 160)
@@ -93,7 +98,7 @@ function buildPublicProjection(study: PortfolioCaseStudy) {
     attendanceCampuses: clip(study.attendanceCampuses, 120),
     serviceTier: study.serviceTier,
     timeframe: clip(study.timeframe, 60),
-    publishedOnWeb: Boolean(study.publishedOnWeb),
+    publishedOnWeb: effectivePublished,
     isSample: Boolean(study.isSample),
     headline: clip(study.headline, 240) || 'Church Technology Stewardship Outcome',
     beforeSundayRisk: clip(study.beforeSundayRisk, 500),
@@ -111,6 +116,8 @@ function buildPortfolioRecordPayload(study: PortfolioCaseStudy) {
   const safePermission: DisplayPermission = study.releaseSigned
     ? study.displayPermission
     : 'Anonymized Only';
+  const isPrivateRefOnly = safePermission === 'Private Reference Calls Only';
+  const effectivePublished = isPrivateRefOnly ? false : Boolean(study.publishedOnWeb);
   return {
     portfolioId: clip(study.portfolioId, 40) || 'LC-001',
     actualChurchName: clip(study.actualChurchName, 160),
@@ -123,7 +130,7 @@ function buildPortfolioRecordPayload(study: PortfolioCaseStudy) {
     referralSource: clip(study.referralSource, 160),
     releaseSigned: Boolean(study.releaseSigned),
     displayPermission: safePermission,
-    publishedOnWeb: Boolean(study.publishedOnWeb),
+    publishedOnWeb: effectivePublished,
     isSample: Boolean(study.isSample),
     headline: clip(study.headline, 240) || 'Church Technology Stewardship Outcome',
     beforeSundayRisk: clip(study.beforeSundayRisk, 500),
@@ -193,7 +200,7 @@ export async function createChecklistDoc(
       campusTag: clip(draft.campusTag, 80),
       notes: clip(draft.notes, 600),
       updatedAtLabel: today,
-      items: draft.items.slice(0, 50).map((item) => ({
+      items: draft.items.slice(0, 20).map((item) => ({
         id: safeId(item.id, 'item'),
         label: clip(item.label, 240),
         completed: Boolean(item.completed),
@@ -219,7 +226,7 @@ export async function updateChecklistDoc(updated: SavedChecklist): Promise<void>
       campusTag: clip(updated.campusTag, 80),
       notes: clip(updated.notes, 600),
       updatedAtLabel: today,
-      items: updated.items.slice(0, 50).map((item) => ({
+      items: updated.items.slice(0, 20).map((item) => ({
         id: safeId(item.id, 'item'),
         label: clip(item.label, 240),
         completed: Boolean(item.completed),
@@ -360,7 +367,7 @@ export async function saveFounderCaseStudy(
       });
     }
 
-    if (study.publishedOnWeb) {
+    if (internalData.publishedOnWeb) {
       const existingPub = await getDoc(publicRef);
       if (existingPub.exists()) {
         batch.update(publicRef, {
@@ -379,7 +386,12 @@ export async function saveFounderCaseStudy(
     }
 
     await batch.commit();
-    return { ...study, id, displayPermission: internalData.displayPermission };
+    return {
+      ...study,
+      id,
+      displayPermission: internalData.displayPermission,
+      publishedOnWeb: internalData.publishedOnWeb,
+    };
   } catch (error) {
     handleFirestoreError(
       error,
@@ -680,7 +692,7 @@ export async function createClientWithProfile(
       signedSowValue: nonNeg(client.signedSowValue),
       totalCollected: nonNeg(client.totalCollected),
       unpaidAr: nonNeg(client.unpaidAr),
-      openFollowUps: nonNeg(client.openFollowUps),
+      openFollowUps: Math.trunc(nonNeg(client.openFollowUps)),
       health: client.health,
       primarySponsor: clip(client.primarySponsor, 140),
       termSummary: clip(client.termSummary, 200),
@@ -714,7 +726,7 @@ export async function updateClientDoc(updated: ClientEngagement): Promise<void> 
       signedSowValue: nonNeg(updated.signedSowValue),
       totalCollected: nonNeg(updated.totalCollected),
       unpaidAr: nonNeg(updated.unpaidAr),
-      openFollowUps: nonNeg(updated.openFollowUps),
+      openFollowUps: Math.trunc(nonNeg(updated.openFollowUps)),
       health: updated.health,
       primarySponsor: clip(updated.primarySponsor, 140),
       termSummary: clip(updated.termSummary, 200),
@@ -730,8 +742,14 @@ export async function appendGovernanceDecisionDoc(
   profile: ChurchProfile,
   decision: Omit<GovernanceDecision, 'id'>
 ): Promise<GovernanceDecision> {
-  const created: GovernanceDecision = { ...decision, id: makeDocId('dec') };
-  const nextDecisions = [created, ...profile.decisions].slice(0, 50);
+  const created: GovernanceDecision = {
+    id: makeDocId('dec'),
+    date: clip(decision.date, 40),
+    decision: clip(decision.decision, 240),
+    approvedBy: clip(decision.approvedBy, 240),
+    budgetImpact: clip(decision.budgetImpact, 240),
+  };
+  const nextDecisions = [created, ...profile.decisions].slice(0, 12);
   const path = `churchProfiles/${profile.clientId}`;
   try {
     await updateDoc(doc(db, 'churchProfiles', profile.clientId), {
@@ -1035,12 +1053,19 @@ export async function seedLineCheckStarterData(founderUid: string): Promise<void
       });
     }
 
-    batch.set(seedRef, {
-      seeded: true,
-      seededByUid: founderUid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    if (existingSeed.exists()) {
+      batch.update(seedRef, {
+        seeded: true,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(seedRef, {
+        seeded: true,
+        seededByUid: founderUid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
 
     await batch.commit();
   } catch (error) {

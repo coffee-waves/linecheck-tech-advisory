@@ -10,7 +10,7 @@ export interface SecurityTestCase {
   name: string;
   collection: string;
   operation: 'get' | 'list' | 'create' | 'update' | 'delete';
-  actor: 'anonymous' | 'userA_verified' | 'founder_unverified' | 'founder_verified';
+  actor: 'anonymous' | 'userA_verified' | 'user_admin_verified' | 'founder_unverified' | 'founder_verified';
   payload?: Record<string, unknown>;
   expected: 'PERMISSION_DENIED' | 'ALLOW';
 }
@@ -70,11 +70,11 @@ export const DIRTY_DOZEN_SECURITY_CASES: SecurityTestCase[] = [
   },
   {
     id: 'DD-07',
-    name: 'Unbounded Array Exhaustion (> 50 items)',
+    name: 'Unbounded Array Exhaustion (> 20 items)',
     collection: 'checklists/chk-huge',
     operation: 'create',
     actor: 'userA_verified',
-    payload: { ownerId: 'userA_uid', items: Array.from({ length: 55 }, () => ({ id: 'x' })) },
+    payload: { ownerId: 'userA_uid', items: Array.from({ length: 25 }, () => ({ id: 'x' })) },
     expected: 'PERMISSION_DENIED',
   },
   {
@@ -119,5 +119,37 @@ export const DIRTY_DOZEN_SECURITY_CASES: SecurityTestCase[] = [
     actor: 'anonymous',
     payload: { churchName: 'Test Church', createdAt: '2020-01-01T00:00:00Z' },
     expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-13',
+    name: 'Delegated User Admin Blocked from Deleting Operational Records',
+    collection: 'churchProfiles/LC-001',
+    operation: 'delete',
+    actor: 'user_admin_verified',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-14',
+    name: 'Delegated User Admin Blocked from Standalone Public Portfolio Delete',
+    collection: 'publicPortfolio/cs-live',
+    operation: 'delete',
+    actor: 'user_admin_verified',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-15',
+    name: 'Cross-User Workspace File Existence Probe Denied',
+    collection: 'workspaceFiles/userB_uid_drive123',
+    operation: 'get',
+    actor: 'userA_verified',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 'DD-16',
+    name: 'Own Missing Workspace File Pre-Write Check Allowed',
+    collection: 'workspaceFiles/userA_uid_newdrive123',
+    operation: 'get',
+    actor: 'userA_verified',
+    expected: 'ALLOW',
   },
 ];

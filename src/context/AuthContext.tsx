@@ -14,6 +14,7 @@ import {
   db,
   FOUNDER_EMAIL,
   getCachedWorkspaceAccessToken,
+  signInWithBasicGoogle,
   signInWithGoogleWorkspace,
 } from '../lib/firebase';
 
@@ -35,7 +36,8 @@ interface AuthContextValue {
   authError: string | null;
   workspaceToken: string | null;
   setPreviewRole: (role: PreviewableRole) => void;
-  signInWithGoogle: (forceConsent?: boolean) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  connectGoogleWorkspace: (forceConsent?: boolean) => Promise<void>;
   clearWorkspaceToken: () => void;
   signOutUser: () => Promise<void>;
   clearAuthError: () => void;
@@ -84,7 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const adminSnap = await getDoc(doc(db, 'admins', nextUser.uid));
         if (adminSnap.exists()) {
           const role = adminSnap.data()?.role;
-          setActualRole(role === 'founder' ? 'system_admin' : 'user_admin');
+          setActualRole(
+            role === 'founder' ? 'system_admin' : role === 'admin' ? 'user_admin' : 'normal_user'
+          );
         } else {
           setActualRole('normal_user');
           setPreviewRoleState(null);
@@ -119,7 +123,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isPreviewingRole =
     actualRole === 'system_admin' && previewRole !== null && previewRole !== 'system_admin';
 
-  const signInWithGoogle = useCallback(async (forceConsent = false) => {
+  const signInWithGoogle = useCallback(async () => {
+    setAuthError(null);
+    setSigningIn(true);
+    try {
+      await signInWithBasicGoogle();
+    } catch (error) {
+      const msg =
+        error instanceof Error ? error.message : 'Unable to complete Google sign-in.';
+      if (!msg.includes('popup-closed-by-user')) {
+        setAuthError(
+          'Sign-in could not be completed. Please allow popups and try again.'
+        );
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  }, []);
+
+  const connectGoogleWorkspace = useCallback(async (forceConsent = false) => {
     setAuthError(null);
     setSigningIn(true);
     try {
@@ -129,10 +151,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       const msg =
-        error instanceof Error ? error.message : 'Unable to complete Google sign-in.';
+        error instanceof Error ? error.message : 'Unable to complete Google Workspace sign-in.';
       if (!msg.includes('popup-closed-by-user')) {
         setAuthError(
-          'Sign-in could not be completed. Please allow popups and try again.'
+          'Workspace connection could not be completed. Please allow popups and try again.'
         );
       }
     } finally {
@@ -176,6 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         workspaceToken,
         setPreviewRole,
         signInWithGoogle,
+        connectGoogleWorkspace,
         clearWorkspaceToken,
         signOutUser,
         clearAuthError,

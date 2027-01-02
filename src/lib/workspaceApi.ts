@@ -892,9 +892,9 @@ function toIsoDate(value: unknown): string {
 }
 
 function buildSafeDocId(prefix: string, rawKey: string): string {
-  const cleanPrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
-  const cleanKey = rawKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
-  const id = `${cleanPrefix}_${cleanKey}`.slice(0, 120);
+  const cleanPrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  const cleanKey = rawKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 62);
+  const id = `${cleanPrefix}_${cleanKey}`.slice(0, 127);
   return id || `doc_${Date.now()}`;
 }
 
@@ -902,15 +902,16 @@ function isSafeHttpUrl(url: string): boolean {
   if (!url) return true;
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }
 }
 
 export async function fetchSavedWorkspaceFiles(): Promise<SavedWorkspaceFile[]> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) return [];
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) return [];
+  const uid = user.uid;
 
   try {
     const q = query(
@@ -950,10 +951,11 @@ export async function saveWorkspaceFile(input: {
   source: 'picker' | 'drive' | 'sheets' | 'docs';
   notes?: string | null;
 }): Promise<SavedWorkspaceFile> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
-    throw new Error('Sign in required to save pinned Workspace files.');
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error('Verified Google account required to save pinned Workspace files.');
   }
+  const uid = user.uid;
 
   const driveFileId = input.driveFileId.trim().slice(0, 200);
   const name = input.name.trim().slice(0, 260);
@@ -1035,9 +1037,9 @@ export async function saveWorkspaceFile(input: {
 }
 
 export async function deleteSavedWorkspaceFile(id: string): Promise<void> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
-    throw new Error('Sign in required to remove pinned Workspace files.');
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error('Verified Google account required to remove pinned Workspace files.');
   }
 
   const docPath = `${WORKSPACE_FILES_COLLECTION}/${id}`;
@@ -1049,8 +1051,9 @@ export async function deleteSavedWorkspaceFile(id: string): Promise<void> {
 }
 
 export async function fetchLoggedEmails(): Promise<LoggedEmailFollowUp[]> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) return [];
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) return [];
+  const uid = user.uid;
 
   try {
     const q = query(
@@ -1091,10 +1094,11 @@ export async function logSentEmail(input: {
   gmailMessageId?: string | null;
   gmailThreadId?: string | null;
 }): Promise<LoggedEmailFollowUp> {
-  const uid = auth.currentUser?.uid;
-  if (!uid) {
-    throw new Error('Sign in required to log sent emails.');
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) {
+    throw new Error('Verified Google account required to log sent emails.');
   }
+  const uid = user.uid;
 
   const recipientEmail = input.recipientEmail.trim().slice(0, 254);
   const subject = input.subject.trim().slice(0, 300);

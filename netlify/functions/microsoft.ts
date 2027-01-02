@@ -35,6 +35,7 @@ function jsonResponse(
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
   });
   for (const cookie of cookies) {
     headers.append('Set-Cookie', cookie);
@@ -50,6 +51,9 @@ function htmlResponse(
   const headers = new Headers({
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
   });
   for (const cookie of cookies) {
     headers.append('Set-Cookie', cookie);

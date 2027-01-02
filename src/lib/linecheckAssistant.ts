@@ -18,7 +18,10 @@ let cachedClient: GoogleGenAI | null = null;
 let cachedApiKey: string | undefined;
 
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const netlifyGet = (
+    globalThis as { Netlify?: { env?: { get?: (k: string) => string | undefined } } }
+  ).Netlify?.env?.get;
+  const apiKey = netlifyGet?.('GEMINI_API_KEY')?.trim() || process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new ChatServiceError(
       'The website assistant is not configured yet. Please check that GEMINI_API_KEY is set in Settings > Secrets.',

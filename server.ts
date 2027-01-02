@@ -90,12 +90,24 @@ async function resolveSqlUser(req: AuthenticatedRequest) {
   });
 }
 
+function getRequestOrigin(req: express.Request): string {
+  const host = req.get('host');
+  return host ? `${req.protocol}://${host}` : '';
+}
+
 async function startServer() {
   const app = express();
   const httpServer = createHttpServer(app);
   const port = Number(process.env.PORT) || 3000;
 
   app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    next();
+  });
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
 
@@ -207,6 +219,11 @@ async function startServer() {
   });
 
   app.post('/api/chat', async (req, res) => {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
+      res.status(403).json({ error: 'Invalid request origin.' });
+      return;
+    }
+
     const clientIp =
       (typeof req.headers['x-forwarded-for'] === 'string'
         ? req.headers['x-forwarded-for'].split(',')[0].trim()
@@ -347,6 +364,8 @@ async function startServer() {
   });
 
   app.get([M365_CALLBACK_PATH, `${M365_CALLBACK_PATH}/`], async (req, res) => {
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'DENY');
     const clearStateCookies = () => {
       res.clearCookie(
         M365_STATE_NONCE_COOKIE,
@@ -447,7 +466,7 @@ async function startServer() {
   });
 
   app.post('/api/auth/microsoft/logout', (req, res) => {
-    if (!isAllowedRequestOrigin(req.headers.origin)) {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
       res.status(403).json({ error: 'Invalid request origin.' });
       return;
     }
@@ -524,7 +543,7 @@ async function startServer() {
   });
 
   app.post('/api/microsoft/folders', async (req, res) => {
-    if (!isAllowedRequestOrigin(req.headers.origin)) {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
       res.status(403).json({ error: 'Invalid request origin.' });
       return;
     }
@@ -574,7 +593,7 @@ async function startServer() {
   });
 
   app.delete('/api/microsoft/files/:itemId', async (req, res) => {
-    if (!isAllowedRequestOrigin(req.headers.origin)) {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
       res.status(403).json({ error: 'Invalid request origin.' });
       return;
     }
@@ -659,7 +678,7 @@ async function startServer() {
   });
 
   app.post('/api/microsoft/mail/send', async (req, res) => {
-    if (!isAllowedRequestOrigin(req.headers.origin)) {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
       res.status(403).json({ error: 'Invalid request origin.' });
       return;
     }
@@ -803,7 +822,7 @@ async function startServer() {
   });
 
   app.post('/api/microsoft/chats/:chatId/messages', async (req, res) => {
-    if (!isAllowedRequestOrigin(req.headers.origin)) {
+    if (!isAllowedRequestOrigin(req.headers.origin, getRequestOrigin(req))) {
       res.status(403).json({ error: 'Invalid request origin.' });
       return;
     }

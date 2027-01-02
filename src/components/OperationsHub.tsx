@@ -1505,14 +1505,18 @@ export function OperationsHub({
                         {row.vaultRef}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onDeleteSaas(row.id)}
-                          aria-label={`Remove ${row.platform}`}
-                          className="p-1.5 text-stone-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {isSystemAdmin ? (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSaas(row.id)}
+                            aria-label={`Remove ${row.platform}`}
+                            className="p-1.5 text-stone-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <span className="text-xs text-stone-400">—</span>
+                        )}
                       </td>
                     </tr>
                   ))}

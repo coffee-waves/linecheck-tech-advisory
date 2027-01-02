@@ -154,7 +154,7 @@ export function WorkspaceHub({ suggestedClientTags = [] }: WorkspaceHubProps) {
     signingIn,
     authError,
     workspaceToken,
-    signInWithGoogle,
+    connectGoogleWorkspace,
     clearWorkspaceToken,
   } = useAuth();
 
@@ -1127,7 +1127,7 @@ export function WorkspaceHub({ suggestedClientTags = [] }: WorkspaceHubProps) {
             <button
               type="button"
               disabled={signingIn}
-              onClick={() => void signInWithGoogle(false)}
+              onClick={() => void connectGoogleWorkspace(false)}
               className="inline-flex items-center gap-3 px-5 py-2.5 rounded-lg border border-[#D1CCC1] dark:border-[#3E3E48] bg-white dark:bg-[#222228] hover:bg-[#EFECE6] dark:hover:bg-[#2B2B33] text-sm font-semibold text-[#141416] dark:text-[#F5F3EE] cursor-pointer disabled:opacity-60"
             >
               <GoogleMark />
@@ -1143,7 +1143,7 @@ export function WorkspaceHub({ suggestedClientTags = [] }: WorkspaceHubProps) {
             <button
               type="button"
               disabled={signingIn}
-              onClick={() => void signInWithGoogle(true)}
+              onClick={() => void connectGoogleWorkspace(true)}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium text-stone-600 dark:text-[#A6A29A] hover:text-[#141416] dark:hover:text-[#F5F3EE] hover:bg-[#EFECE6] dark:hover:bg-[#222228] cursor-pointer disabled:opacity-60"
             >
               Review &amp; grant Workspace permissions
@@ -1387,7 +1387,7 @@ export function WorkspaceHub({ suggestedClientTags = [] }: WorkspaceHubProps) {
                 {needsReauth && (
                   <button
                     type="button"
-                    onClick={() => void signInWithGoogle(true)}
+                    onClick={() => void connectGoogleWorkspace(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#17171B] border border-amber-300 dark:border-amber-700 text-xs font-semibold text-[#141416] dark:text-[#F5F3EE] cursor-pointer"
                   >
                     <GoogleMark />

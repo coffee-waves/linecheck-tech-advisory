@@ -1,5 +1,141 @@
 rules_version = '2';
 
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// Collection: admins/{uid}
+//   - email: string (3..160, strict email format)
+//   - role: 'founder' | 'admin'
+//   - createdAt: timestamp (immutable, request.time on create)
+//
+// Collection: meta/{docId}
+//   - seeded: bool
+//   - seededByUid: string (1..128, == request.auth.uid on create, immutable)
+//   - createdAt: timestamp (immutable, request.time on create)
+//   - updatedAt: timestamp (request.time)
+//
+// Collection: checklists/{checklistId}
+//   - ownerId: valid ID (immutable, == request.auth.uid)
+//   - title: string (1..140), category: enum, cadence/campusTag: string (<=80)
+//   - notes: string (<=600), updatedAtLabel: string (<=32)
+//   - items: list<=20 (all indices 0..19 validated) of
+//     { id (1..128), label (<=240), completed (bool), owner? (<=80) }
+//   - createdAt/updatedAt: timestamp (createdAt immutable, request.time)
+//
+// Collection: publicPortfolio/{studyId}
+//   - Sanitized public projection (no unreleased actualChurchName or referralSource)
+//   - Must match /portfolioRecords/{studyId} atomically (getAfter/existsAfter)
+//   - portfolioId (1..40), displayLabel (1..160), countyCityState (<=100),
+//     attendanceCampuses (<=120), serviceTier (enum), timeframe (<=60),
+//     publishedOnWeb (bool, true on write), isSample (bool), headline (1..240),
+//     beforeSundayRisk/beforeStewardshipRisk/beforeGovernanceRisk (<=500),
+//     deliverables: list<=10 strings (<=240, all validated),
+//     metrics: list<=3 of { value (1..40), label (1..80), source (1..100) },
+//     platformsCovered: list<=15 strings (<=60, all validated),
+//     approvedQuote (<=600), approvedAttribution (<=140),
+//     createdAt/updatedAt: timestamp
+//
+// Collection: portfolioRecords/{studyId}
+//   - Internal case study record (adds actualChurchName, anonymizedLabel,
+//     engagementStatus, referralSource, releaseSigned, displayPermission)
+//   - Enforces releaseSigned == true || displayPermission == 'Anonymized Only'
+//   - Requires publicPortfolio/{studyId} absent when publishedOnWeb == false
+//     (and consent-consistent when publishedOnWeb == true and present);
+//     cannot delete while publicPortfolio/{studyId} existsAfter
+//
+// Collection: clients/{clientDocId}
+//   - clientId: valid ID (<=32, immutable), churchName (1..160), cityState (<=100),
+//     weeklyAttendance (<=80), status (enum), serviceTier (enum), sowId (<=40),
+//     monthlyMrr/signedSowValue/totalCollected/unpaidAr: number (0..100000000),
+//     openFollowUps: int (0..10000), health (enum), primarySponsor (<=140),
+//     termSummary (<=200), nextAction (<=300), createdAt/updatedAt: timestamp
+//
+// Collection: churchProfiles/{clientId}
+//   - clientId: valid ID (<=32, == docId on create, immutable), metadata strings,
+//     mfaEnforced (enum), contacts: list<=10 ContactPerson (all validated, fields <=240),
+//     vlans: list<=8 VlanSegment (all validated, fields <=240),
+//     decisions: list<=12 GovernanceDecision (all validated, fields <=240),
+//     createdAt/updatedAt: timestamp
+//
+// Collection: saasEntries/{saasId}
+//   - clientId (immutable, parent churchProfiles/{clientId} existsAfter on create),
+//     platform (1..160), metadata strings, mfaEnforced (enum),
+//     monthlyCost: number (0..100000000), createdAt/updatedAt: timestamp
+//
+// Collection: milestones/{milestoneId}
+//   - clientId (immutable, parent churchProfiles/{clientId} existsAfter on create),
+//     phase (1..100), deliverable (<=240), owner (<=100),
+//     targetDate/signOffDate (<=32), status (enum), createdAt/updatedAt: timestamp
+//
+// Collection: syncNotes/{noteId}
+//   - clientId (immutable, parent churchProfiles/{clientId} existsAfter on create),
+//     date (<=32), attendees (<=200), sundayHealthRecap (<=500),
+//     roadmapUpdates: list<=15 strings (<=240, all validated), upcomingLookahead (<=300),
+//     actionItems: list<=20 strings (<=240, all validated), createdAt/updatedAt: timestamp
+//
+// Collection: fridayExceptions/{exceptionId}
+//   - clientId (immutable, parent churchProfiles/{clientId} existsAfter on create),
+//     date (<=32), systemChannel (1..140), issueObserved (1..400),
+//     resolution (<=400), status (enum), createdAt/updatedAt: timestamp
+//
+// Collection: referrals/{referralId}
+//   - dateLogged (<=32), referringPastor (1..120), referringChurch (<=160),
+//     referredChurch (1..160), referredLeader (<=140), stage (enum),
+//     wonRevenue: number (0..100000000), creditEligible/creditPaid/isSample (bool),
+//     notes (<=400), createdAt/updatedAt: timestamp
+//
+// Collection: triageInquiries/{inquiryId} (write-only intake)
+//   - submittedAtLabel (<=32), churchName (1..160), leaderName (1..120), role (<=100),
+//     email (3..160, strict email format), weeklyAttendance (<=60), interest (enum),
+//     referredBy (<=140), primaryPainPoint (<=1000), createdAt: timestamp
+//
+// Collection: releaseAuthorizations/{releaseId} (write-only intake)
+//   - submittedAtLabel (<=40), churchName (1..160), cityCountyState (1..120),
+//     leaderNameTitle (1..140), engagementType (enum), optionA..E (bool),
+//     approvedQuoteText (<=800), approvedAttribution (<=160),
+//     signatureName (1..140), authorizationDate (4..32), createdAt: timestamp
+//
+// Collection: workspaceFiles/{fileDocId}
+//   - fileDocId must begin with request.auth.uid + '_' (on create & null get)
+//   - ownerId (immutable, == request.auth.uid), clientTag (1..120),
+//     driveFileId (1..200, immutable), name (1..260), mimeType (1..180),
+//     webViewLink (<=1000, empty or https:// without whitespace), source (enum),
+//     notes (<=600), createdAt/updatedAt: timestamp
+//
+// Collection: workspaceEmailLogs/{logId}
+//   - logId must begin with request.auth.uid + '_' (on create)
+//   - ownerId (immutable, == request.auth.uid), clientTag (1..120),
+//     recipientEmail (3..254, strict email format), subject (1..300),
+//     gmailMessageId/gmailThreadId (<=160), sentAt: timestamp
+//
+// =============================================================================
+// Access Matrix
+// =============================================================================
+// - Default deny: all unmatched paths deny read and write.
+// - admins/{uid}: get by self (verified) or System Admin; list/create/update/delete
+//     by System Admin only (role == 'founder' writes restricted to Primary Owner).
+// - meta/{docId}: get/list by Founder; create/update/delete by System Admin only
+//     (seededByUid immutable on update).
+// - checklists/{id}: get/list/create/update/delete by verified owner only.
+// - workspaceFiles/{id}: get by verified owner (or null doc scoped to uid + '_');
+//     list/create (uid + '_' prefix)/update/delete by verified owner only.
+// - workspaceEmailLogs/{id}: get (existing only)/list/create (uid + '_' prefix)/
+//     delete by verified owner; update denied.
+// - publicPortfolio/{studyId}: get/list public when publishedOnWeb == true (or Founder);
+//     create/update by Founder (atomically synced with portfolioRecords/{studyId}
+//     and consent fields); delete by System Admin, or atomically by Founder when
+//     portfolioRecords/{studyId} exists after write with publishedOnWeb == false.
+// - portfolioRecords, clients, churchProfiles, saasEntries, milestones, syncNotes,
+//     fridayExceptions, referrals: get/list/create/update by Founder (role in
+//     ['founder', 'admin'] or bootstrap email, case-insensitive); delete by
+//     System Admin only (portfolioRecords delete also requires publicPortfolio/{studyId}
+//     absent after write). saasEntries/milestones/syncNotes/fridayExceptions creates
+//     require parent churchProfiles/{clientId} existsAfter.
+// - triageInquiries, releaseAuthorizations: public validated create; get/list by
+//     Founder; update denied; delete by System Admin only.
+// =============================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
     // Pillar 1 / Global Safety Net: Default-deny catch-all
@@ -11,7 +147,7 @@ service cloud.firestore {
     // Global Hardened Primitives
     // =========================================================================
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function incoming() {
@@ -27,22 +163,72 @@ service cloud.firestore {
     }
 
     function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn() && request.auth.token.get('email_verified', false) == true;
     }
 
     function isSystemAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'joshua1and9@gmail.com' ||
+        request.auth.token.get('email', '').lower() == 'joshua1and9@gmail.com' ||
         (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'founder')
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', '') == 'founder')
       );
     }
 
     function isFounder() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'joshua1and9@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        request.auth.token.get('email', '').lower() == 'joshua1and9@gmail.com' ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('role', '') in ['founder', 'admin'])
       );
+    }
+
+    function isPrimaryOwner() {
+      return isVerifiedUser() && request.auth.token.get('email', '').lower() == 'joshua1and9@gmail.com';
+    }
+
+    // Standard Firebase Auth UIDs are alphanumeric (no '_'), preventing prefix collisions.
+    function hasUidPrefix(docId) {
+      return docId.size() > request.auth.uid.size() + 1 &&
+        docId[0:request.auth.uid.size() + 1] == request.auth.uid + '_';
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches('^[^\\s@]+@[^\\s@.]+([.][^\\s@.]+)+$');
+    }
+
+    function portfolioRecordAfter(studyId) {
+      return getAfter(/databases/$(database)/documents/portfolioRecords/$(studyId)).data;
+    }
+
+    function isPortfolioProjectionConsistent(pub, priv) {
+      return pub.publishedOnWeb == true &&
+        priv.publishedOnWeb == true &&
+        priv.displayPermission != 'Private Reference Calls Only' &&
+        pub.portfolioId == priv.portfolioId &&
+        pub.serviceTier == priv.serviceTier &&
+        pub.isSample == priv.isSample &&
+        (
+          (priv.releaseSigned == true &&
+            priv.displayPermission in ['Named + City', 'Named + Logo + Quote'] &&
+            ((priv.actualChurchName != '' && pub.displayLabel == priv.actualChurchName) ||
+             (priv.actualChurchName == '' && pub.displayLabel == priv.anonymizedLabel))) ||
+          (!(priv.releaseSigned == true &&
+            priv.displayPermission in ['Named + City', 'Named + Logo + Quote']) &&
+            pub.displayLabel == priv.anonymizedLabel)
+        ) &&
+        (
+          (priv.releaseSigned == true &&
+            priv.displayPermission == 'Named + Logo + Quote' &&
+            pub.approvedQuote == priv.approvedQuote &&
+            pub.approvedAttribution == priv.approvedAttribution) ||
+          (!(priv.releaseSigned == true &&
+            priv.displayPermission == 'Named + Logo + Quote') &&
+            pub.approvedQuote == '' &&
+            pub.approvedAttribution == '')
+        );
     }
 
     function isNonEmptyString(val, maxLen) {
@@ -53,12 +239,211 @@ service cloud.firestore {
       return val is string && val.size() <= maxLen;
     }
 
-    function isBoundedStringList(val, maxLen) {
-      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    // Full element-by-element bounded string list validation (chunked for shallow AST)
+    function isStrChunk0(val, maxItemLen) {
+      return (val.size() <= 0 || (val[0] is string && val[0].size() <= maxItemLen)) &&
+        (val.size() <= 1 || (val[1] is string && val[1].size() <= maxItemLen)) &&
+        (val.size() <= 2 || (val[2] is string && val[2].size() <= maxItemLen)) &&
+        (val.size() <= 3 || (val[3] is string && val[3].size() <= maxItemLen)) &&
+        (val.size() <= 4 || (val[4] is string && val[4].size() <= maxItemLen)) &&
+        (val.size() <= 5 || (val[5] is string && val[5].size() <= maxItemLen)) &&
+        (val.size() <= 6 || (val[6] is string && val[6].size() <= maxItemLen)) &&
+        (val.size() <= 7 || (val[7] is string && val[7].size() <= maxItemLen)) &&
+        (val.size() <= 8 || (val[8] is string && val[8].size() <= maxItemLen)) &&
+        (val.size() <= 9 || (val[9] is string && val[9].size() <= maxItemLen));
     }
 
-    function isBoundedMapList(val, maxLen) {
-      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is map);
+    function isStrChunk10(val, maxItemLen) {
+      return (val.size() <= 10 || (val[10] is string && val[10].size() <= maxItemLen)) &&
+        (val.size() <= 11 || (val[11] is string && val[11].size() <= maxItemLen)) &&
+        (val.size() <= 12 || (val[12] is string && val[12].size() <= maxItemLen)) &&
+        (val.size() <= 13 || (val[13] is string && val[13].size() <= maxItemLen)) &&
+        (val.size() <= 14 || (val[14] is string && val[14].size() <= maxItemLen)) &&
+        (val.size() <= 15 || (val[15] is string && val[15].size() <= maxItemLen)) &&
+        (val.size() <= 16 || (val[16] is string && val[16].size() <= maxItemLen)) &&
+        (val.size() <= 17 || (val[17] is string && val[17].size() <= maxItemLen)) &&
+        (val.size() <= 18 || (val[18] is string && val[18].size() <= maxItemLen)) &&
+        (val.size() <= 19 || (val[19] is string && val[19].size() <= maxItemLen));
+    }
+
+    function isStrList10(val, maxItemLen) {
+      return val is list &&
+        val.size() <= 10 &&
+        isStrChunk0(val, maxItemLen);
+    }
+
+    function isStrList15(val, maxItemLen) {
+      return val is list &&
+        val.size() <= 15 &&
+        isStrChunk0(val, maxItemLen) &&
+        (val.size() <= 10 || isStrChunk10(val, maxItemLen));
+    }
+
+    function isStrList20(val, maxItemLen) {
+      return val is list &&
+        val.size() <= 20 &&
+        isStrChunk0(val, maxItemLen) &&
+        (val.size() <= 10 || isStrChunk10(val, maxItemLen));
+    }
+
+    function isValidOutcomeMetric(m) {
+      return m is map &&
+        m.keys().hasAll(['value', 'label', 'source']) &&
+        m.keys().hasOnly(['value', 'label', 'source']) &&
+        isNonEmptyString(m.value, 40) &&
+        isNonEmptyString(m.label, 80) &&
+        isNonEmptyString(m.source, 100);
+    }
+
+    function isValidOutcomeMetricList(val) {
+      return val is list &&
+        val.size() <= 3 &&
+        (val.size() < 1 || isValidOutcomeMetric(val[0])) &&
+        (val.size() < 2 || isValidOutcomeMetric(val[1])) &&
+        (val.size() < 3 || isValidOutcomeMetric(val[2]));
+    }
+
+    // Flat item validators (inlined type/size checks to minimize CEL expression depth & calls)
+    function isValidChecklistItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'label', 'completed']) &&
+        item.keys().hasOnly(['id', 'label', 'completed', 'owner']) &&
+        item.id is string && item.id.size() > 0 && item.id.size() <= 128 &&
+        item.label is string && item.label.size() <= 240 &&
+        item.completed is bool &&
+        (!('owner' in item) || (item.owner is string && item.owner.size() <= 80));
+    }
+
+    function isValidChecklistChunk0(val) {
+      return (val.size() <= 0 || isValidChecklistItem(val[0])) &&
+        (val.size() <= 1 || isValidChecklistItem(val[1])) &&
+        (val.size() <= 2 || isValidChecklistItem(val[2])) &&
+        (val.size() <= 3 || isValidChecklistItem(val[3])) &&
+        (val.size() <= 4 || isValidChecklistItem(val[4])) &&
+        (val.size() <= 5 || isValidChecklistItem(val[5])) &&
+        (val.size() <= 6 || isValidChecklistItem(val[6])) &&
+        (val.size() <= 7 || isValidChecklistItem(val[7])) &&
+        (val.size() <= 8 || isValidChecklistItem(val[8])) &&
+        (val.size() <= 9 || isValidChecklistItem(val[9]));
+    }
+
+    function isValidChecklistChunk10(val) {
+      return (val.size() <= 10 || isValidChecklistItem(val[10])) &&
+        (val.size() <= 11 || isValidChecklistItem(val[11])) &&
+        (val.size() <= 12 || isValidChecklistItem(val[12])) &&
+        (val.size() <= 13 || isValidChecklistItem(val[13])) &&
+        (val.size() <= 14 || isValidChecklistItem(val[14])) &&
+        (val.size() <= 15 || isValidChecklistItem(val[15])) &&
+        (val.size() <= 16 || isValidChecklistItem(val[16])) &&
+        (val.size() <= 17 || isValidChecklistItem(val[17])) &&
+        (val.size() <= 18 || isValidChecklistItem(val[18])) &&
+        (val.size() <= 19 || isValidChecklistItem(val[19]));
+    }
+
+    // Capped at 20 items (indices 0..19 fully validated)
+    function isValidChecklistItemList(val) {
+      return val is list &&
+        val.size() <= 20 &&
+        isValidChecklistChunk0(val) &&
+        (val.size() <= 10 || isValidChecklistChunk10(val));
+    }
+
+    function isValidContact(c) {
+      return c is map &&
+        c.keys().hasAll(['id', 'role', 'name', 'email', 'phone', 'authority']) &&
+        c.keys().hasOnly(['id', 'role', 'name', 'email', 'phone', 'authority']) &&
+        c.id is string && c.id.size() > 0 && c.id.size() <= 128 &&
+        c.role is string && c.role.size() <= 240 &&
+        c.name is string && c.name.size() <= 240 &&
+        c.email is string && c.email.size() <= 240 &&
+        c.phone is string && c.phone.size() <= 240 &&
+        c.authority is string && c.authority.size() <= 240;
+    }
+
+    function isValidContactChunk0(val) {
+      return (val.size() <= 0 || isValidContact(val[0])) &&
+        (val.size() <= 1 || isValidContact(val[1])) &&
+        (val.size() <= 2 || isValidContact(val[2])) &&
+        (val.size() <= 3 || isValidContact(val[3])) &&
+        (val.size() <= 4 || isValidContact(val[4])) &&
+        (val.size() <= 5 || isValidContact(val[5])) &&
+        (val.size() <= 6 || isValidContact(val[6])) &&
+        (val.size() <= 7 || isValidContact(val[7])) &&
+        (val.size() <= 8 || isValidContact(val[8])) &&
+        (val.size() <= 9 || isValidContact(val[9]));
+    }
+
+    // Capped at 10 contacts (indices 0..9 fully validated)
+    function isValidContactList(val) {
+      return val is list &&
+        val.size() <= 10 &&
+        isValidContactChunk0(val);
+    }
+
+    function isValidVlan(v) {
+      return v is map &&
+        v.keys().hasAll(['vlanId', 'purpose', 'subnet', 'ssid', 'policyNotes']) &&
+        v.keys().hasOnly(['vlanId', 'purpose', 'subnet', 'ssid', 'policyNotes']) &&
+        v.vlanId is string && v.vlanId.size() > 0 && v.vlanId.size() <= 40 &&
+        v.purpose is string && v.purpose.size() <= 240 &&
+        v.subnet is string && v.subnet.size() <= 240 &&
+        v.ssid is string && v.ssid.size() <= 240 &&
+        v.policyNotes is string && v.policyNotes.size() <= 240;
+    }
+
+    function isValidVlanChunk0(val) {
+      return (val.size() <= 0 || isValidVlan(val[0])) &&
+        (val.size() <= 1 || isValidVlan(val[1])) &&
+        (val.size() <= 2 || isValidVlan(val[2])) &&
+        (val.size() <= 3 || isValidVlan(val[3])) &&
+        (val.size() <= 4 || isValidVlan(val[4])) &&
+        (val.size() <= 5 || isValidVlan(val[5])) &&
+        (val.size() <= 6 || isValidVlan(val[6])) &&
+        (val.size() <= 7 || isValidVlan(val[7]));
+    }
+
+    // Capped at 8 VLAN segments (indices 0..7 fully validated)
+    function isValidVlanList(val) {
+      return val is list &&
+        val.size() <= 8 &&
+        isValidVlanChunk0(val);
+    }
+
+    function isValidDecision(d) {
+      return d is map &&
+        d.keys().hasAll(['id', 'date', 'decision', 'approvedBy', 'budgetImpact']) &&
+        d.keys().hasOnly(['id', 'date', 'decision', 'approvedBy', 'budgetImpact']) &&
+        d.id is string && d.id.size() > 0 && d.id.size() <= 128 &&
+        d.date is string && d.date.size() <= 40 &&
+        d.decision is string && d.decision.size() <= 240 &&
+        d.approvedBy is string && d.approvedBy.size() <= 240 &&
+        d.budgetImpact is string && d.budgetImpact.size() <= 240;
+    }
+
+    function isValidDecisionChunk0(val) {
+      return (val.size() <= 0 || isValidDecision(val[0])) &&
+        (val.size() <= 1 || isValidDecision(val[1])) &&
+        (val.size() <= 2 || isValidDecision(val[2])) &&
+        (val.size() <= 3 || isValidDecision(val[3])) &&
+        (val.size() <= 4 || isValidDecision(val[4])) &&
+        (val.size() <= 5 || isValidDecision(val[5])) &&
+        (val.size() <= 6 || isValidDecision(val[6])) &&
+        (val.size() <= 7 || isValidDecision(val[7])) &&
+        (val.size() <= 8 || isValidDecision(val[8])) &&
+        (val.size() <= 9 || isValidDecision(val[9]));
+    }
+
+    function isValidDecisionChunk10(val) {
+      return (val.size() <= 10 || isValidDecision(val[10])) &&
+        (val.size() <= 11 || isValidDecision(val[11]));
+    }
+
+    // Capped at 12 decisions (indices 0..11 fully validated)
+    function isValidDecisionList(val) {
+      return val is list &&
+        val.size() <= 12 &&
+        isValidDecisionChunk0(val) &&
+        (val.size() <= 10 || isValidDecisionChunk10(val));
     }
 
     function isValidServiceTier(val) {
@@ -85,7 +470,8 @@ service cloud.firestore {
     function isValidAdminRecord(data) {
       return data.keys().hasAll(['email', 'role', 'createdAt']) &&
         data.keys().hasOnly(['email', 'role', 'createdAt']) &&
-        isNonEmptyString(data.email, 160) &&
+        isValidEmail(data.email) &&
+        data.email.size() <= 160 &&
         data.role in ['founder', 'admin'] &&
         data.createdAt is timestamp;
     }
@@ -95,7 +481,6 @@ service cloud.firestore {
         data.keys().hasOnly(['seeded', 'seededByUid', 'createdAt', 'updatedAt']) &&
         data.seeded is bool &&
         isNonEmptyString(data.seededByUid, 128) &&
-        data.seededByUid == request.auth.uid &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -117,7 +502,8 @@ service cloud.firestore {
         isBoundedString(data.campusTag, 80) &&
         isBoundedString(data.notes, 600) &&
         isBoundedString(data.updatedAtLabel, 32) &&
-        isBoundedMapList(data.items, 50) &&
+        // items capped at 20 elements (indices 0..19 validated)
+        isValidChecklistItemList(data.items) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -149,9 +535,9 @@ service cloud.firestore {
         isBoundedString(data.beforeSundayRisk, 500) &&
         isBoundedString(data.beforeStewardshipRisk, 500) &&
         isBoundedString(data.beforeGovernanceRisk, 500) &&
-        isBoundedStringList(data.deliverables, 10) &&
-        isBoundedMapList(data.metrics, 3) &&
-        isBoundedStringList(data.platformsCovered, 15) &&
+        isStrList10(data.deliverables, 240) &&
+        isValidOutcomeMetricList(data.metrics) &&
+        isStrList15(data.platformsCovered, 60) &&
         isBoundedString(data.approvedQuote, 600) &&
         isBoundedString(data.approvedAttribution, 140) &&
         data.createdAt is timestamp &&
@@ -191,15 +577,16 @@ service cloud.firestore {
           'Named + Logo + Quote',
           'Private Reference Calls Only'
         ] &&
+        (data.releaseSigned == true || data.displayPermission == 'Anonymized Only') &&
         data.publishedOnWeb is bool &&
         data.isSample is bool &&
         isNonEmptyString(data.headline, 240) &&
         isBoundedString(data.beforeSundayRisk, 500) &&
         isBoundedString(data.beforeStewardshipRisk, 500) &&
         isBoundedString(data.beforeGovernanceRisk, 500) &&
-        isBoundedStringList(data.deliverables, 10) &&
-        isBoundedMapList(data.metrics, 3) &&
-        isBoundedStringList(data.platformsCovered, 15) &&
+        isStrList10(data.deliverables, 240) &&
+        isValidOutcomeMetricList(data.metrics) &&
+        isStrList15(data.platformsCovered, 60) &&
         isBoundedString(data.approvedQuote, 600) &&
         isBoundedString(data.approvedAttribution, 140) &&
         data.createdAt is timestamp &&
@@ -233,11 +620,11 @@ service cloud.firestore {
         ] &&
         isValidServiceTier(data.serviceTier) &&
         isBoundedString(data.sowId, 40) &&
-        data.monthlyMrr is number && data.monthlyMrr >= 0 &&
-        data.signedSowValue is number && data.signedSowValue >= 0 &&
-        data.totalCollected is number && data.totalCollected >= 0 &&
-        data.unpaidAr is number && data.unpaidAr >= 0 &&
-        data.openFollowUps is number && data.openFollowUps >= 0 &&
+        data.monthlyMrr is number && data.monthlyMrr >= 0 && data.monthlyMrr <= 100000000 &&
+        data.signedSowValue is number && data.signedSowValue >= 0 && data.signedSowValue <= 100000000 &&
+        data.totalCollected is number && data.totalCollected >= 0 && data.totalCollected <= 100000000 &&
+        data.unpaidAr is number && data.unpaidAr >= 0 && data.unpaidAr <= 100000000 &&
+        data.openFollowUps is int && data.openFollowUps >= 0 && data.openFollowUps <= 10000 &&
         data.health in ['Green', 'Yellow', 'Red'] &&
         isBoundedString(data.primarySponsor, 140) &&
         isBoundedString(data.termSummary, 200) &&
@@ -246,7 +633,7 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    function isValidChurchProfile(data) {
+    function isValidChurchProfileBase(data) {
       return data.keys().hasAll([
           'clientId', 'churchName', 'legalEntityName', 'einLastFour', 'campusAddress',
           'weeklyAttendance', 'serviceTimes', 'highAttendanceDates', 'primaryDomain',
@@ -296,9 +683,9 @@ service cloud.firestore {
         isBoundedString(data.backupTarget, 200) &&
         isBoundedString(data.lastRestoreTest, 40) &&
         isBoundedString(data.lastUpdated, 32) &&
-        isBoundedMapList(data.contacts, 30) &&
-        isBoundedMapList(data.vlans, 20) &&
-        isBoundedMapList(data.decisions, 50) &&
+        data.contacts is list && data.contacts.size() <= 10 &&
+        data.vlans is list && data.vlans.size() <= 8 &&
+        data.decisions is list && data.decisions.size() <= 12 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -323,7 +710,7 @@ service cloud.firestore {
         data.mfaEnforced in ['Yes', 'No', 'N/A'] &&
         isBoundedString(data.nonprofitGrant, 80) &&
         isBoundedString(data.seatsPlan, 80) &&
-        data.monthlyCost is number && data.monthlyCost >= 0 &&
+        data.monthlyCost is number && data.monthlyCost >= 0 && data.monthlyCost <= 100000000 &&
         isBoundedString(data.renewalCycle, 40) &&
         isBoundedString(data.integrations, 200) &&
         isBoundedString(data.vaultRef, 160) &&
@@ -366,9 +753,9 @@ service cloud.firestore {
         isBoundedString(data.date, 32) &&
         isBoundedString(data.attendees, 200) &&
         isBoundedString(data.sundayHealthRecap, 500) &&
-        isBoundedStringList(data.roadmapUpdates, 15) &&
+        isStrList15(data.roadmapUpdates, 240) &&
         isBoundedString(data.upcomingLookahead, 300) &&
-        isBoundedStringList(data.actionItems, 20) &&
+        isStrList20(data.actionItems, 240) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -416,7 +803,7 @@ service cloud.firestore {
           'Won',
           'Not Now'
         ] &&
-        data.wonRevenue is number && data.wonRevenue >= 0 &&
+        data.wonRevenue is number && data.wonRevenue >= 0 && data.wonRevenue <= 100000000 &&
         data.creditEligible is bool &&
         data.creditPaid is bool &&
         data.isSample is bool &&
@@ -438,8 +825,8 @@ service cloud.firestore {
         isNonEmptyString(data.churchName, 160) &&
         isNonEmptyString(data.leaderName, 120) &&
         isBoundedString(data.role, 100) &&
-        isNonEmptyString(data.email, 160) &&
-        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isValidEmail(data.email) &&
+        data.email.size() <= 160 &&
         isBoundedString(data.weeklyAttendance, 60) &&
         isValidServiceTier(data.interest) &&
         isBoundedString(data.referredBy, 140) &&
@@ -473,7 +860,9 @@ service cloud.firestore {
         isBoundedString(data.approvedQuoteText, 800) &&
         isBoundedString(data.approvedAttribution, 160) &&
         isNonEmptyString(data.signatureName, 140) &&
-        isNonEmptyString(data.authorizationDate, 32) &&
+        data.authorizationDate is string &&
+        data.authorizationDate.size() >= 4 &&
+        data.authorizationDate.size() <= 32 &&
         data.createdAt is timestamp;
     }
 
@@ -493,6 +882,7 @@ service cloud.firestore {
         isNonEmptyString(data.name, 260) &&
         isNonEmptyString(data.mimeType, 180) &&
         isBoundedString(data.webViewLink, 1000) &&
+        (data.webViewLink == '' || data.webViewLink.matches('^https://[^\\s]+$')) &&
         data.source in ['picker', 'drive', 'sheets', 'docs'] &&
         isBoundedString(data.notes, 600) &&
         data.createdAt is timestamp &&
@@ -511,8 +901,7 @@ service cloud.firestore {
         isValidId(data.ownerId) &&
         data.ownerId == request.auth.uid &&
         isNonEmptyString(data.clientTag, 120) &&
-        isNonEmptyString(data.recipientEmail, 254) &&
-        data.recipientEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isValidEmail(data.recipientEmail) &&
         isNonEmptyString(data.subject, 300) &&
         isBoundedString(data.gmailMessageId, 160) &&
         isBoundedString(data.gmailThreadId, 160) &&
@@ -527,29 +916,34 @@ service cloud.firestore {
       allow get: if isValidId(uid) && ((isVerifiedUser() && request.auth.uid == uid) || isSystemAdmin());
       allow list: if isSystemAdmin();
       allow create: if isValidId(uid) && isValidAdminRecord(incoming()) && isSystemAdmin() &&
+        (incoming().role != 'founder' || isPrimaryOwner()) &&
         incoming().createdAt == request.time;
       allow update: if isValidId(uid) && isValidAdminRecord(incoming()) && isSystemAdmin() &&
+        ((existing().role != 'founder' && incoming().role != 'founder') || isPrimaryOwner()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
-      allow delete: if isValidId(uid) && isSystemAdmin();
+      allow delete: if isValidId(uid) && isSystemAdmin() &&
+        (existing().role != 'founder' || isPrimaryOwner());
     }
 
     match /meta/{docId} {
       allow get: if isValidId(docId) && isFounder();
       allow list: if isFounder();
       allow create: if isValidId(docId) && isValidSeedStatus(incoming()) && isSystemAdmin() &&
+        incoming().seededByUid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(docId) && isValidSeedStatus(incoming()) && isSystemAdmin() &&
+        incoming().seededByUid == existing().seededByUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'seededByUid', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedAt']);
       allow delete: if isValidId(docId) && isSystemAdmin();
     }
 
     match /checklists/{checklistId} {
       allow get: if isVerifiedUser() && isValidId(checklistId) &&
-        existing().ownerId == request.auth.uid;
+        resource != null && existing().ownerId == request.auth.uid;
       allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
       allow create: if isVerifiedUser() && isValidId(checklistId) &&
         isValidChecklist(incoming()) &&
@@ -566,18 +960,22 @@ service cloud.firestore {
           'updatedAtLabel', 'items', 'updatedAt'
         ]);
       allow delete: if isVerifiedUser() && isValidId(checklistId) &&
-        existing().ownerId == request.auth.uid;
+        resource != null && existing().ownerId == request.auth.uid;
     }
 
     match /publicPortfolio/{studyId} {
-      allow get: if isValidId(studyId) && (existing().publishedOnWeb == true || isFounder());
+      allow get: if isValidId(studyId) && ((resource != null && existing().publishedOnWeb == true) || isFounder());
       allow list: if resource.data.publishedOnWeb == true || isFounder();
       allow create: if isValidId(studyId) && isValidPublicPortfolioStudy(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/portfolioRecords/$(studyId)) &&
+        isPortfolioProjectionConsistent(incoming(), portfolioRecordAfter(studyId)) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(studyId) && isValidPublicPortfolioStudy(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/portfolioRecords/$(studyId)) &&
+        isPortfolioProjectionConsistent(incoming(), portfolioRecordAfter(studyId)) &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
@@ -587,7 +985,12 @@ service cloud.firestore {
           'deliverables', 'metrics', 'platformsCovered', 'approvedQuote',
           'approvedAttribution', 'updatedAt'
         ]);
-      allow delete: if isValidId(studyId) && isSystemAdmin();
+      allow delete: if isValidId(studyId) && (
+        isSystemAdmin() ||
+        (isFounder() &&
+          existsAfter(/databases/$(database)/documents/portfolioRecords/$(studyId)) &&
+          portfolioRecordAfter(studyId).publishedOnWeb == false)
+      );
     }
 
     match /portfolioRecords/{studyId} {
@@ -595,10 +998,20 @@ service cloud.firestore {
       allow list: if isFounder();
       allow create: if isValidId(studyId) && isValidPortfolioRecord(incoming()) &&
         isFounder() &&
+        ((incoming().publishedOnWeb == false &&
+          !existsAfter(/databases/$(database)/documents/publicPortfolio/$(studyId))) ||
+         (incoming().publishedOnWeb == true &&
+          (!existsAfter(/databases/$(database)/documents/publicPortfolio/$(studyId)) ||
+            isPortfolioProjectionConsistent(getAfter(/databases/$(database)/documents/publicPortfolio/$(studyId)).data, incoming())))) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(studyId) && isValidPortfolioRecord(incoming()) &&
         isFounder() &&
+        ((incoming().publishedOnWeb == false &&
+          !existsAfter(/databases/$(database)/documents/publicPortfolio/$(studyId))) ||
+         (incoming().publishedOnWeb == true &&
+          (!existsAfter(/databases/$(database)/documents/publicPortfolio/$(studyId)) ||
+            isPortfolioProjectionConsistent(getAfter(/databases/$(database)/documents/publicPortfolio/$(studyId)).data, incoming())))) &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
@@ -609,7 +1022,8 @@ service cloud.firestore {
           'beforeGovernanceRisk', 'deliverables', 'metrics', 'platformsCovered',
           'approvedQuote', 'approvedAttribution', 'updatedAt'
         ]);
-      allow delete: if isValidId(studyId) && isSystemAdmin();
+      allow delete: if isValidId(studyId) && isSystemAdmin() &&
+        !existsAfter(/databases/$(database)/documents/publicPortfolio/$(studyId));
     }
 
     match /clients/{clientDocId} {
@@ -636,12 +1050,20 @@ service cloud.firestore {
     match /churchProfiles/{clientId} {
       allow get: if isValidId(clientId) && isFounder();
       allow list: if isFounder();
-      allow create: if isValidId(clientId) && isValidChurchProfile(incoming()) &&
+      allow create: if isValidId(clientId) &&
+        isValidChurchProfileBase(incoming()) &&
+        isValidContactList(incoming().contacts) &&
+        isValidVlanList(incoming().vlans) &&
+        isValidDecisionList(incoming().decisions) &&
         incoming().clientId == clientId &&
         isFounder() &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
-      allow update: if isValidId(clientId) && isValidChurchProfile(incoming()) &&
+      allow update: if isValidId(clientId) &&
+        isValidChurchProfileBase(incoming()) &&
+        (!incoming().diff(existing()).affectedKeys().hasAny(['contacts']) || isValidContactList(incoming().contacts)) &&
+        (!incoming().diff(existing()).affectedKeys().hasAny(['vlans']) || isValidVlanList(incoming().vlans)) &&
+        (!incoming().diff(existing()).affectedKeys().hasAny(['decisions']) || isValidDecisionList(incoming().decisions)) &&
         isFounder() &&
         incoming().clientId == existing().clientId &&
         incoming().createdAt == existing().createdAt &&
@@ -656,7 +1078,7 @@ service cloud.firestore {
           'lastRestoreTest', 'lastUpdated', 'contacts', 'vlans', 'decisions',
           'updatedAt'
         ]);
-      allow delete: if isValidId(clientId) && isFounder();
+      allow delete: if isValidId(clientId) && isSystemAdmin();
     }
 
     match /saasEntries/{saasId} {
@@ -664,6 +1086,7 @@ service cloud.firestore {
       allow list: if isFounder();
       allow create: if isValidId(saasId) && isValidSaasEntry(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/churchProfiles/$(incoming().clientId)) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(saasId) && isValidSaasEntry(incoming()) &&
@@ -676,7 +1099,7 @@ service cloud.firestore {
           'nonprofitGrant', 'seatsPlan', 'monthlyCost', 'renewalCycle',
           'integrations', 'vaultRef', 'updatedAt'
         ]);
-      allow delete: if isValidId(saasId) && isFounder();
+      allow delete: if isValidId(saasId) && isSystemAdmin();
     }
 
     match /milestones/{milestoneId} {
@@ -684,6 +1107,7 @@ service cloud.firestore {
       allow list: if isFounder();
       allow create: if isValidId(milestoneId) && isValidProjectMilestone(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/churchProfiles/$(incoming().clientId)) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(milestoneId) && isValidProjectMilestone(incoming()) &&
@@ -695,7 +1119,7 @@ service cloud.firestore {
           'phase', 'deliverable', 'owner', 'targetDate', 'status',
           'signOffDate', 'updatedAt'
         ]);
-      allow delete: if isValidId(milestoneId) && isFounder();
+      allow delete: if isValidId(milestoneId) && isSystemAdmin();
     }
 
     match /syncNotes/{noteId} {
@@ -703,6 +1127,7 @@ service cloud.firestore {
       allow list: if isFounder();
       allow create: if isValidId(noteId) && isValidMonthlySyncNote(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/churchProfiles/$(incoming().clientId)) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(noteId) && isValidMonthlySyncNote(incoming()) &&
@@ -714,7 +1139,7 @@ service cloud.firestore {
           'date', 'attendees', 'sundayHealthRecap', 'roadmapUpdates',
           'upcomingLookahead', 'actionItems', 'updatedAt'
         ]);
-      allow delete: if isValidId(noteId) && isFounder();
+      allow delete: if isValidId(noteId) && isSystemAdmin();
     }
 
     match /fridayExceptions/{exceptionId} {
@@ -722,6 +1147,7 @@ service cloud.firestore {
       allow list: if isFounder();
       allow create: if isValidId(exceptionId) && isValidFridayException(incoming()) &&
         isFounder() &&
+        existsAfter(/databases/$(database)/documents/churchProfiles/$(incoming().clientId)) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(exceptionId) && isValidFridayException(incoming()) &&
@@ -732,7 +1158,7 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly([
           'date', 'systemChannel', 'issueObserved', 'resolution', 'status', 'updatedAt'
         ]);
-      allow delete: if isValidId(exceptionId) && isFounder();
+      allow delete: if isValidId(exceptionId) && isSystemAdmin();
     }
 
     match /referrals/{referralId} {
@@ -751,7 +1177,7 @@ service cloud.firestore {
           'referredLeader', 'stage', 'wonRevenue', 'creditEligible',
           'creditPaid', 'isSample', 'notes', 'updatedAt'
         ]);
-      allow delete: if isValidId(referralId) && isFounder();
+      allow delete: if isValidId(referralId) && isSystemAdmin();
     }
 
     match /triageInquiries/{inquiryId} {
@@ -760,7 +1186,7 @@ service cloud.firestore {
       allow create: if isValidId(inquiryId) && isValidTriageInquiry(incoming()) &&
         incoming().createdAt == request.time;
       allow update: if false;
-      allow delete: if isValidId(inquiryId) && isFounder();
+      allow delete: if isValidId(inquiryId) && isSystemAdmin();
     }
 
     match /releaseAuthorizations/{releaseId} {
@@ -773,10 +1199,13 @@ service cloud.firestore {
     }
 
     match /workspaceFiles/{fileDocId} {
-      allow get: if isVerifiedUser() && isValidId(fileDocId) &&
-        existing().ownerId == request.auth.uid;
+      allow get: if isVerifiedUser() && isValidId(fileDocId) && (
+        (resource != null && existing().ownerId == request.auth.uid) ||
+        (resource == null && hasUidPrefix(fileDocId))
+      );
       allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
       allow create: if isVerifiedUser() && isValidId(fileDocId) &&
+        hasUidPrefix(fileDocId) &&
         isValidWorkspaceFile(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
@@ -791,19 +1220,20 @@ service cloud.firestore {
           'clientTag', 'name', 'mimeType', 'webViewLink', 'source', 'notes', 'updatedAt'
         ]);
       allow delete: if isVerifiedUser() && isValidId(fileDocId) &&
-        existing().ownerId == request.auth.uid;
+        resource != null && existing().ownerId == request.auth.uid;
     }
 
     match /workspaceEmailLogs/{logId} {
       allow get: if isVerifiedUser() && isValidId(logId) &&
-        existing().ownerId == request.auth.uid;
+        resource != null && existing().ownerId == request.auth.uid;
       allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
       allow create: if isVerifiedUser() && isValidId(logId) &&
+        hasUidPrefix(logId) &&
         isValidWorkspaceEmailLog(incoming()) &&
         incoming().sentAt == request.time;
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(logId) &&
-        existing().ownerId == request.auth.uid;
+        resource != null && existing().ownerId == request.auth.uid;
     }
   }
 }

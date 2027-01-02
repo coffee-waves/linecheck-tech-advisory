@@ -290,6 +290,7 @@ export default function App() {
   };
 
   const handleDeleteCaseStudy = async (id: string) => {
+    if (!isSystemAdmin) return;
     await deleteFounderCaseStudy(id);
     setPortfolio((prev) => prev.filter((item) => item.id !== id));
   };
@@ -351,6 +352,7 @@ export default function App() {
   };
 
   const handleDeleteSaas = async (id: string) => {
+    if (!isSystemAdmin) return;
     await deleteSaasDoc(id);
     setSaasEntries((prev) => prev.filter((row) => row.id !== id));
   };

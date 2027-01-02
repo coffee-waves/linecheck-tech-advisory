@@ -57,10 +57,32 @@ const pendingStates =
   globalOAuthStore.__m365PendingStates ??
   (globalOAuthStore.__m365PendingStates = new Map<string, PendingOAuthState>());
 
+function readEnv(key: string): string | undefined {
+  const netlifyGet = (
+    globalThis as { Netlify?: { env?: { get?: (k: string) => string | undefined } } }
+  ).Netlify?.env?.get;
+  return netlifyGet?.(key) ?? process.env[key];
+}
+
+function getCookieSameSite(): 'none' | 'lax' {
+  return readEnv('M365_COOKIE_SAMESITE')?.trim().toLowerCase() === 'none'
+    ? 'none'
+    : 'lax';
+}
+
+function shouldUseSecureCookie(): boolean {
+  if (getCookieSameSite() === 'none') return true;
+  if (readEnv('NETLIFY') === 'true' || readEnv('NODE_ENV') === 'production') {
+    return true;
+  }
+  const appUrl = readEnv('APP_URL')?.trim() || readEnv('URL')?.trim() || '';
+  return appUrl.startsWith('https://');
+}
+
 function getSealingKey(): Buffer {
   const configured =
-    process.env['M365_SESSION_SECRET']?.trim() ||
-    process.env['MICROSOFT_CLIENT_SECRET']?.trim();
+    readEnv('M365_SESSION_SECRET')?.trim() ||
+    readEnv('MICROSOFT_CLIENT_SECRET')?.trim();
   if (configured) {
     return crypto.createHash('sha256').update(`linecheck-m365-v1:${configured}`).digest();
   }
@@ -126,9 +148,9 @@ function pruneExpiredStates(): void {
 
 export function getAppUrl(fallbackOrigin?: string): string {
   const raw =
-    process.env['APP_URL']?.trim() ||
-    process.env['URL']?.trim() ||
-    process.env['DEPLOY_PRIME_URL']?.trim() ||
+    readEnv('APP_URL')?.trim() ||
+    readEnv('URL')?.trim() ||
+    readEnv('DEPLOY_PRIME_URL')?.trim() ||
     fallbackOrigin?.trim();
   if (!raw) {
     throw new Error('APP_URL environment variable is not configured.');
@@ -139,9 +161,9 @@ export function getAppUrl(fallbackOrigin?: string): string {
 export function getAllowedOrigins(fallbackOrigin?: string): Set<string> {
   const allowed = new Set<string>();
   const candidates = [
-    process.env['APP_URL'],
-    process.env['URL'],
-    process.env['DEPLOY_PRIME_URL'],
+    readEnv('APP_URL'),
+    readEnv('URL'),
+    readEnv('DEPLOY_PRIME_URL'),
     fallbackOrigin,
   ];
   for (const candidate of candidates) {
@@ -173,21 +195,21 @@ export function getRedirectUri(
 }
 
 export function getMicrosoftTenant(): string {
-  const tenant = process.env['MICROSOFT_TENANT_ID']?.trim();
+  const tenant = readEnv('MICROSOFT_TENANT_ID')?.trim();
   return tenant || 'common';
 }
 
 export function isMicrosoftOAuthConfigured(): boolean {
-  const clientId = process.env['MICROSOFT_CLIENT_ID']?.trim() ?? '';
-  const clientSecret = process.env['MICROSOFT_CLIENT_SECRET']?.trim() ?? '';
+  const clientId = readEnv('MICROSOFT_CLIENT_ID')?.trim() ?? '';
+  const clientSecret = readEnv('MICROSOFT_CLIENT_SECRET')?.trim() ?? '';
   return Boolean(clientId && clientSecret);
 }
 
 export function getOAuthCookieOptions(overrides: Partial<CookieOptions> = {}): CookieOptions {
   return {
     httpOnly: true,
-    secure: true,
-    sameSite: 'none',
+    secure: shouldUseSecureCookie(),
+    sameSite: getCookieSameSite(),
     path: '/',
     ...overrides,
   };
@@ -217,12 +239,13 @@ export function serializeOAuthCookie(
   options: { path?: string; maxAgeSec?: number } = {}
 ): string {
   const path = options.path ?? '/';
+  const sameSite = getCookieSameSite() === 'none' ? 'None' : 'Lax';
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
     `Path=${path}`,
     'HttpOnly',
-    'Secure',
-    'SameSite=None',
+    ...(shouldUseSecureCookie() ? ['Secure'] : []),
+    `SameSite=${sameSite}`,
   ];
   if (typeof options.maxAgeSec === 'number') {
     parts.push(`Max-Age=${Math.max(0, Math.floor(options.maxAgeSec))}`);
@@ -231,7 +254,16 @@ export function serializeOAuthCookie(
 }
 
 export function serializeClearOAuthCookie(name: string, path = '/'): string {
-  return `${name}=; Path=${path}; HttpOnly; Secure; SameSite=None; Max-Age=0`;
+  const sameSite = getCookieSameSite() === 'none' ? 'None' : 'Lax';
+  const parts = [
+    `${name}=`,
+    `Path=${path}`,
+    'HttpOnly',
+    ...(shouldUseSecureCookie() ? ['Secure'] : []),
+    `SameSite=${sameSite}`,
+    'Max-Age=0',
+  ];
+  return parts.join('; ');
 }
 
 interface SealedStateCtx {
@@ -308,7 +340,7 @@ export function buildMicrosoftAuthorizeUrl(
   codeChallenge: string,
   fallbackOrigin?: string
 ): string {
-  const clientId = process.env['MICROSOFT_CLIENT_ID']?.trim();
+  const clientId = readEnv('MICROSOFT_CLIENT_ID')?.trim();
   if (!clientId) {
     throw new Error('MICROSOFT_CLIENT_ID is not configured.');
   }
@@ -342,8 +374,8 @@ export async function exchangeMicrosoftCode(
   codeVerifier: string,
   fallbackOrigin?: string
 ): Promise<{ accessToken: string; refreshToken?: string; expiresAt: number }> {
-  const clientId = process.env['MICROSOFT_CLIENT_ID']?.trim();
-  const clientSecret = process.env['MICROSOFT_CLIENT_SECRET']?.trim();
+  const clientId = readEnv('MICROSOFT_CLIENT_ID')?.trim();
+  const clientSecret = readEnv('MICROSOFT_CLIENT_SECRET')?.trim();
   if (!clientId || !clientSecret) {
     throw new Error('Microsoft 365 OAuth credentials are not configured on the server.');
   }
@@ -483,8 +515,8 @@ async function resolveFreshSession(
     return null;
   }
 
-  const clientId = process.env['MICROSOFT_CLIENT_ID']?.trim();
-  const clientSecret = process.env['MICROSOFT_CLIENT_SECRET']?.trim();
+  const clientId = readEnv('MICROSOFT_CLIENT_ID')?.trim();
+  const clientSecret = readEnv('MICROSOFT_CLIENT_SECRET')?.trim();
   if (!clientId || !clientSecret) return null;
 
   const tenant = encodeURIComponent(getMicrosoftTenant());

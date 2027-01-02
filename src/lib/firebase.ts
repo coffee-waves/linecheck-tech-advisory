@@ -89,6 +89,13 @@ export function clearCachedWorkspaceAccessToken(): void {
   cachedWorkspaceAccessToken = null;
 }
 
+export async function signInWithBasicGoogle(): Promise<User> {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, provider);
+  return result.user;
+}
+
 export async function signInWithGoogleWorkspace(forceConsent = false): Promise<{
   user: User;
   accessToken: string | null;
